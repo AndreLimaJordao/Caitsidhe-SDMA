@@ -2,17 +2,26 @@
 // s2mm_engine.v
 // -----------------------------------------------------------------------------
 // Motor S2MM (Stream to Memory-Mapped).
-// Recebe dados via AXI4-Stream escravo vindos do periférico externo, empilha
-// na FIFO de entrada, e drena a FIFO escrevendo LENGTH palavras de 32 bits em
-// DEST_ADDR via AXI4 (mestre, apenas canais de escrita: AW/W/B).
+// Recebe dados via AXI4-Stream escravo vindos do periférico externo (TDATA +
+// TUSER + TDEST), empacota tudo junto e empilha na FIFO de entrada, e drena a
+// FIFO escrevendo LENGTH palavras de 32 bits em DEST_ADDR via AXI4 (mestre,
+// apenas canais de escrita: AW/W/B).
+//
+// TUSER/TDEST recebidos não têm, por enquanto, um destino na escrita em
+// memória (que só entende TDATA); por isso o último valor recebido de cada um
+// é capturado em registradores de status (last_tuser/last_tdest) para
+// inspeção/depuração — por exemplo, para observar o taint que chegou antes de
+// evoluir para um tratamento por palavra mais completo.
 //
 // Implementação em rajadas de 1 beat (awlen=0) por simplicidade, simétrica ao
 // mm2s_engine.
 // =============================================================================
 
 module s2mm_engine #(
-    parameter integer ADDR_WIDTH = 32,
-    parameter integer DATA_WIDTH = 32
+    parameter integer ADDR_WIDTH  = 32,
+    parameter integer DATA_WIDTH  = 32,
+    parameter integer TUSER_WIDTH = 2,  // largura do TUSER (ex.: tag de taint)
+    parameter integer TDEST_WIDTH = 4   // largura do TDEST (ex.: id de roteamento/bypass)
 ) (
     input  wire                        clk,
     input  wire                        rst_n,
@@ -25,21 +34,27 @@ module s2mm_engine #(
     output reg                         done,         // pulso de 1 ciclo ao concluir
     output reg                         error,
 
+    // ---- Status somente-leitura: último TUSER/TDEST recebidos do stream ----
+    output reg  [TUSER_WIDTH-1:0]      last_tuser,
+    output reg  [TDEST_WIDTH-1:0]      last_tdest,
+
     // ---- AXI4-Stream escravo (vindo do periférico externo) ----
     input  wire                        s_axis_tvalid,
     input  wire [DATA_WIDTH-1:0]       s_axis_tdata,
+    input  wire [TUSER_WIDTH-1:0]      s_axis_tuser,
+    input  wire [TDEST_WIDTH-1:0]      s_axis_tdest,
     input  wire                        s_axis_tlast,
     output wire                        s_axis_tready,
 
-    // ---- Escrita na FIFO de entrada (dados vindos do stream) ----
-    output wire                        fifo_wr_valid,
-    output wire [DATA_WIDTH-1:0]       fifo_wr_data,
-    input  wire                        fifo_wr_ready,
+    // ---- Escrita na FIFO de entrada (dado+TUSER+TDEST empacotados) ----
+    output wire                               fifo_wr_valid,
+    output wire [DATA_WIDTH+TUSER_WIDTH+TDEST_WIDTH-1:0] fifo_wr_data,
+    input  wire                               fifo_wr_ready,
 
-    // ---- Leitura da FIFO de entrada (dados a caminho da memória) ----
-    input  wire                        fifo_rd_valid,
-    input  wire [DATA_WIDTH-1:0]       fifo_rd_data,
-    output wire                        fifo_rd_ready,
+    // ---- Leitura da FIFO de entrada (dado+TUSER+TDEST empacotados) ----
+    input  wire                               fifo_rd_valid,
+    input  wire [DATA_WIDTH+TUSER_WIDTH+TDEST_WIDTH-1:0] fifo_rd_data,
+    output wire                               fifo_rd_ready,
 
     // ---- AXI4 mestre: canal de endereço de escrita ----
     output reg  [ADDR_WIDTH-1:0]       m_axi_awaddr,
@@ -67,11 +82,22 @@ module s2mm_engine #(
     assign m_axi_wstrb   = {(DATA_WIDTH/8){1'b1}}; // todos os bytes válidos
 
     // -------------------------------------------------------------------
-    // Entrada: AXI4-Stream escravo -> FIFO de entrada
+    // Entrada: AXI4-Stream escravo -> FIFO de entrada (dado+TUSER+TDEST)
     // -------------------------------------------------------------------
     assign s_axis_tready = fifo_wr_ready;
     assign fifo_wr_valid = s_axis_tvalid && fifo_wr_ready;
-    assign fifo_wr_data  = s_axis_tdata;
+    assign fifo_wr_data  = {s_axis_tdest, s_axis_tuser, s_axis_tdata};
+
+    // Captura do último TUSER/TDEST aceitos no stream de entrada (para status)
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            last_tuser <= {TUSER_WIDTH{1'b0}};
+            last_tdest <= {TDEST_WIDTH{1'b0}};
+        end else if (s_axis_tvalid && s_axis_tready) begin
+            last_tuser <= s_axis_tuser;
+            last_tdest <= s_axis_tdest;
+        end
+    end
 
     // -------------------------------------------------------------------
     // FSM: FIFO de entrada -> memória (AW + W + B)
@@ -85,6 +111,9 @@ module s2mm_engine #(
     reg [31:0]            word_cnt;
     reg [31:0]            total_len;
     reg [ADDR_WIDTH-1:0]  cur_addr;
+
+    // dado (sem TUSER/TDEST) já desempacotado, pronto para ir ao canal W
+    wire [DATA_WIDTH-1:0] fifo_rd_tdata = fifo_rd_data[DATA_WIDTH-1:0];
 
     // Só emite novo AW quando há dado disponível na FIFO de entrada para escrever
     wire aw_start_cond = (state == S_ADDR) && !m_axi_awvalid && fifo_rd_valid;
@@ -109,10 +138,6 @@ module s2mm_engine #(
         end
     end
 
-    // Canal W: dispara junto/depois do AW, consome 1 palavra da FIFO
-    wire w_start_cond = (state == S_ADDR) && !m_axi_wvalid && fifo_rd_valid &&
-                         (m_axi_awvalid || (m_axi_awvalid && m_axi_awready));
-
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             m_axi_wvalid <= 1'b0;
@@ -120,7 +145,7 @@ module s2mm_engine #(
             m_axi_wlast  <= 1'b0;
         end else if ((state == S_ADDR) && !m_axi_wvalid && fifo_rd_valid) begin
             m_axi_wvalid <= 1'b1;
-            m_axi_wdata  <= fifo_rd_data;
+            m_axi_wdata  <= fifo_rd_tdata;
             m_axi_wlast  <= 1'b1; // rajada de 1 beat -> sempre último
         end else if (m_axi_wvalid && m_axi_wready) begin
             m_axi_wvalid <= 1'b0;
@@ -169,11 +194,6 @@ module s2mm_engine #(
                 end
 
                 S_ADDR: begin
-                    // avança para aguardar resposta assim que AW e W tiverem sido aceitos
-                    if ((m_axi_awvalid && m_axi_awready) || (m_axi_awready && !m_axi_awvalid && m_axi_wvalid && m_axi_wready)) begin
-                        // caso AW já tenha sido aceito antes do W terminar, aguardamos aqui;
-                        // transição real ocorre quando W também é aceito (ver abaixo)
-                    end
                     if (m_axi_wvalid && m_axi_wready)
                         state <= S_DATA;
                 end

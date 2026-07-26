@@ -1,14 +1,14 @@
 `timescale 1ns/1ps
 // =============================================================================
-// tb_axi_dma.v
+// tb_axi_dma_loop.v
 // -----------------------------------------------------------------------------
-// Testbench (smoke test): programa o DMA via AXI4-Lite, faz loopback direto 
-// do AXI4-Stream de saída (MM2S) para o de entrada (S2MM) simulando um
+// Testbench de fumaça (smoke test): programa o DMA via AXI4-Lite, faz loopback
+// direto do AXI4-Stream de saída (MM2S) para o de entrada (S2MM) simulando um
 // periférico "pass-through", e verifica se os dados escritos em DEST_ADDR
 // batem com os dados originais lidos de BASE_ADDR.
 // =============================================================================
 
-module tb_axi_dma;
+module tb_axi_dma_loop;
 
     localparam ADDR_W = 32;
     localparam DATA_W = 32;
@@ -19,7 +19,7 @@ module tb_axi_dma;
     always #5 clk = ~clk; // 100 MHz
 
     // ---- AXI4-Lite (config) ----
-    reg  [4:0]  s_axi_awaddr;
+    reg  [5:0]  s_axi_awaddr;
     reg         s_axi_awvalid;
     wire        s_axi_awready;
     reg  [31:0] s_axi_wdata;
@@ -29,7 +29,7 @@ module tb_axi_dma;
     wire [1:0]  s_axi_bresp;
     wire        s_axi_bvalid;
     reg         s_axi_bready;
-    reg  [4:0]  s_axi_araddr;
+    reg  [5:0]  s_axi_araddr;
     reg         s_axi_arvalid;
     wire        s_axi_arready;
     wire [31:0] s_axi_rdata;
@@ -51,10 +51,14 @@ module tb_axi_dma;
     reg               m_axi_mm2s_rlast;
 
     // ---- stream mm2s -> s2mm (loopback direto = "periférico") ----
-    wire              axis_tvalid;
-    wire [DATA_W-1:0] axis_tdata;
-    wire              axis_tlast;
-    wire              axis_tready;
+    localparam TUSER_W = 8;
+    localparam TDEST_W = 4;
+    wire                axis_tvalid;
+    wire [DATA_W-1:0]   axis_tdata;
+    wire [TUSER_W-1:0]  axis_tuser;
+    wire [TDEST_W-1:0]  axis_tdest;
+    wire                axis_tlast;
+    wire                axis_tready;
 
     // ---- AXI4 s2mm (write) ----
     wire [ADDR_W-1:0] m_axi_s2mm_awaddr;
@@ -81,10 +85,12 @@ module tb_axi_dma;
     // =====================================================================
     // DUT - Device Under Test: instância do DMA AXI4
     // =====================================================================
-    axi_dma_stream_loop #(
-        .C_S_AXI_LITE_ADDR_WIDTH (5),
+    axi_dma #(
+        .C_S_AXI_LITE_ADDR_WIDTH (6),
         .C_M_AXI_ADDR_WIDTH      (ADDR_W),
         .C_DATA_WIDTH            (DATA_W),
+        .C_TUSER_WIDTH           (TUSER_W),
+        .C_TDEST_WIDTH           (TDEST_W),
         .C_MM2S_FIFO_DEPTH       (16),
         .C_S2MM_FIFO_DEPTH       (16)
     ) dut (
@@ -105,9 +111,11 @@ module tb_axi_dma;
         .m_axi_mm2s_rlast  (m_axi_mm2s_rlast),
 
         .m_axis_mm2s_tvalid(axis_tvalid), .m_axis_mm2s_tdata(axis_tdata),
+        .m_axis_mm2s_tuser (axis_tuser),  .m_axis_mm2s_tdest(axis_tdest),
         .m_axis_mm2s_tlast (axis_tlast),  .m_axis_mm2s_tready(axis_tready),
 
         .s_axis_s2mm_tvalid(axis_tvalid), .s_axis_s2mm_tdata(axis_tdata),
+        .s_axis_s2mm_tuser (axis_tuser),  .s_axis_s2mm_tdest(axis_tdest),
         .s_axis_s2mm_tlast (axis_tlast),  .s_axis_s2mm_tready(axis_tready),
 
         .m_axi_s2mm_awaddr (m_axi_s2mm_awaddr), .m_axi_s2mm_awlen(m_axi_s2mm_awlen),
@@ -206,7 +214,7 @@ module tb_axi_dma;
     // =====================================================================
     // Tarefas de acesso ao barramento AXI4-Lite (bus functional model simples)
     // =====================================================================
-    task axil_write(input [4:0] addr, input [31:0] data);
+    task axil_write(input [5:0] addr, input [31:0] data);
         begin
             @(posedge clk);
             s_axi_awaddr  <= addr;
@@ -225,7 +233,7 @@ module tb_axi_dma;
         end
     endtask
 
-    task axil_read(input [4:0] addr, output [31:0] data);
+    task axil_read(input [5:0] addr, output [31:0] data);
         begin
             @(posedge clk);
             s_axi_araddr  <= addr;
@@ -262,15 +270,17 @@ module tb_axi_dma;
         repeat (5) @(posedge clk);
 
         // Programa registradores: BASE_ADDR=0, LENGTH=NWORDS, DEST_ADDR=0x100
-        axil_write(5'h00, 32'h0000_0000); // BASE_ADDR
-        axil_write(5'h04, NWORDS);        // LENGTH
-        axil_write(5'h08, 32'h0000_0100); // DEST_ADDR (offset 0x100 -> índice 64)
-        axil_write(5'h10, 32'h0000_0001); // START
+        axil_write(6'h00, 32'h0000_0000); // BASE_ADDR
+        axil_write(6'h04, NWORDS);        // LENGTH
+        axil_write(6'h08, 32'h0000_0100); // DEST_ADDR (offset 0x100 -> índice 64)
+        axil_write(6'h18, 32'h0000_00A5); // MM2S_TUSER (tag de taint de teste)
+        axil_write(6'h1C, 32'h0000_0007); // MM2S_TDEST (destino de roteamento de teste)
+        axil_write(6'h10, 32'h0000_0001); // START
 
         // Aguarda conclusão via polling do STATUS (bit1=mm2s_done, bit3=s2mm_done)
         status_val = 0;
         while (status_val[3:1] !== 3'b101) begin
-            axil_read(5'h0C, status_val);
+            axil_read(6'h0C, status_val);
             @(posedge clk);
         end
 
@@ -284,7 +294,20 @@ module tb_axi_dma;
             end
         end
 
-        $display("SUCESSO: todas as %0d palavras foram transferidas corretamente via loop MM2S->Stream->S2MM.", NWORDS);
+        // Verifica se o TUSER/TDEST configurados no MM2S chegaram e foram
+        // capturados pelo S2MM como "último recebido" (loopback direto)
+        axil_read(6'h20, status_val);
+        if (status_val !== 32'h0000_00A5) begin
+            $display("FALHA: S2MM_LAST_TUSER esperado=A5 obtido=%h", status_val);
+            $fatal;
+        end
+        axil_read(6'h24, status_val);
+        if (status_val !== 32'h0000_0007) begin
+            $display("FALHA: S2MM_LAST_TDEST esperado=7 obtido=%h", status_val);
+            $fatal;
+        end
+
+        $display("SUCESSO: todas as %0d palavras foram transferidas corretamente via loop MM2S->Stream->S2MM, com TUSER/TDEST validados.", NWORDS);
         $finish;
     end
 

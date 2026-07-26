@@ -3,8 +3,16 @@
 // -----------------------------------------------------------------------------
 // Motor MM2S (Memory-Mapped to Stream).
 // Lê LENGTH palavras de 32 bits a partir de BASE_ADDR via AXI4 (mestre, apenas
-// canal de leitura), empilha na FIFO de saída, e drena a FIFO para uma
-// interface AXI4-Stream mestre em direção ao periférico externo.
+// canal de leitura), empilha na FIFO de saída (dado + sinais laterais TUSER/
+// TDEST empacotados juntos), e drena a FIFO para uma interface AXI4-Stream
+// mestre em direção ao periférico externo.
+//
+// TUSER/TDEST atualmente são valores CONSTANTES por transferência (latched no
+// start a partir de tuser_cfg/tdest_cfg, tipicamente vindos de registradores
+// dedicados no topo do DMA). Ficam empacotados junto com o dado dentro da
+// mesma FIFO genérica para que, no futuro, baste trocar a origem desses
+// valores (ex.: uma segunda leitura de memória por palavra) sem alterar a
+// FIFO nem a interface AXI4-Stream.
 //
 // Implementação em rajadas de 1 beat (arlen=0) por simplicidade e robustez,
 // já que o ritmo de consumo depende do periférico em stream. Pode ser
@@ -12,8 +20,10 @@
 // =============================================================================
 
 module mm2s_engine #(
-    parameter integer ADDR_WIDTH = 32,
-    parameter integer DATA_WIDTH = 32
+    parameter integer ADDR_WIDTH  = 32,
+    parameter integer DATA_WIDTH  = 32,
+    parameter integer TUSER_WIDTH = 2,  // largura do TUSER (ex.: tag de taint)
+    parameter integer TDEST_WIDTH = 4   // largura do TDEST (ex.: id de roteamento/bypass)
 ) (
     input  wire                      clk,
     input  wire                      rst_n,
@@ -22,6 +32,8 @@ module mm2s_engine #(
     input  wire                      start,       // pulso de start
     input  wire [ADDR_WIDTH-1:0]     base_addr,
     input  wire [31:0]               length,      // número de palavras de 32 bits
+    input  wire [TUSER_WIDTH-1:0]    tuser_cfg,   // TUSER aplicado a todos os beats desta transferência
+    input  wire [TDEST_WIDTH-1:0]    tdest_cfg,   // TDEST aplicado a todos os beats desta transferência
     output reg                       busy,
     output reg                       done,        // pulso de 1 ciclo ao concluir
     output reg                       error,
@@ -41,19 +53,21 @@ module mm2s_engine #(
     output reg                       m_axi_rready,
     input  wire                      m_axi_rlast,
 
-    // ---- Escrita na FIFO de saída (dados vindos da memória) ----
-    output wire                      fifo_wr_valid,
-    output wire [DATA_WIDTH-1:0]     fifo_wr_data,
-    input  wire                      fifo_wr_ready,
+    // ---- Escrita na FIFO de saída (dado+TUSER+TDEST empacotados) ----
+    output wire                              fifo_wr_valid,
+    output wire [DATA_WIDTH+TUSER_WIDTH+TDEST_WIDTH-1:0] fifo_wr_data,
+    input  wire                              fifo_wr_ready,
 
-    // ---- Leitura da FIFO de saída (dados a caminho do periférico) ----
-    input  wire                      fifo_rd_valid,
-    input  wire [DATA_WIDTH-1:0]     fifo_rd_data,
-    output wire                      fifo_rd_ready,
+    // ---- Leitura da FIFO de saída (dado+TUSER+TDEST empacotados) ----
+    input  wire                              fifo_rd_valid,
+    input  wire [DATA_WIDTH+TUSER_WIDTH+TDEST_WIDTH-1:0] fifo_rd_data,
+    output wire                              fifo_rd_ready,
 
     // ---- AXI4-Stream mestre (para o periférico externo) ----
     output wire                      m_axis_tvalid,
     output wire [DATA_WIDTH-1:0]     m_axis_tdata,
+    output wire [TUSER_WIDTH-1:0]    m_axis_tuser,
+    output wire [TDEST_WIDTH-1:0]    m_axis_tdest,
     output wire                      m_axis_tlast,
     input  wire                      m_axis_tready
 );
@@ -73,6 +87,8 @@ module mm2s_engine #(
     reg [31:0]            word_cnt;   // palavras já lidas
     reg [31:0]            total_len;  // cópia local de LENGTH para esta transferência
     reg [ADDR_WIDTH-1:0]  cur_addr;
+    reg [TUSER_WIDTH-1:0] tuser_latched; // snapshot do TUSER no início da transferência
+    reg [TDEST_WIDTH-1:0] tdest_latched; // snapshot do TDEST no início da transferência
 
     // Só emite novo AR se ainda houver espaço garantido na FIFO de saída
     wire ar_start_cond = (state == S_ADDR) && !m_axi_arvalid && fifo_wr_ready;
@@ -110,25 +126,29 @@ module mm2s_engine #(
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            state     <= S_IDLE;
-            busy      <= 1'b0;
-            done      <= 1'b0;
-            error     <= 1'b0;
-            word_cnt  <= 32'd0;
-            total_len <= 32'd0;
-            cur_addr  <= {ADDR_WIDTH{1'b0}};
+            state         <= S_IDLE;
+            busy          <= 1'b0;
+            done          <= 1'b0;
+            error         <= 1'b0;
+            word_cnt      <= 32'd0;
+            total_len     <= 32'd0;
+            cur_addr      <= {ADDR_WIDTH{1'b0}};
+            tuser_latched <= {TUSER_WIDTH{1'b0}};
+            tdest_latched <= {TDEST_WIDTH{1'b0}};
         end else begin
             done <= 1'b0; // pulso de 1 ciclo
 
             case (state)
                 S_IDLE: begin
                     if (start) begin
-                        total_len <= length;
-                        cur_addr  <= base_addr;
-                        word_cnt  <= 32'd0;
-                        error     <= 1'b0;
-                        busy      <= 1'b1;
-                        state     <= (length == 32'd0) ? S_DONE : S_ADDR;
+                        total_len     <= length;
+                        cur_addr      <= base_addr;
+                        word_cnt      <= 32'd0;
+                        tuser_latched <= tuser_cfg;
+                        tdest_latched <= tdest_cfg;
+                        error         <= 1'b0;
+                        busy          <= 1'b1;
+                        state         <= (length == 32'd0) ? S_DONE : S_ADDR;
                     end
                 end
 
@@ -164,9 +184,9 @@ module mm2s_engine #(
         end
     end
 
-    // Dado lido da memória é empurrado para a FIFO de saída
+    // Dado lido da memória (+ TUSER/TDEST da transferência) é empurrado para a FIFO
     assign fifo_wr_valid = (state == S_DATA) && m_axi_rvalid && m_axi_rready;
-    assign fifo_wr_data  = m_axi_rdata;
+    assign fifo_wr_data  = {tdest_latched, tuser_latched, m_axi_rdata};
 
     // -------------------------------------------------------------------
     // Drenagem da FIFO de saída -> AXI4-Stream mestre
@@ -190,7 +210,9 @@ module mm2s_engine #(
     end
 
     assign m_axis_tvalid = fifo_rd_valid;
-    assign m_axis_tdata  = fifo_rd_data;
+    assign m_axis_tdata  = fifo_rd_data[DATA_WIDTH-1:0];
+    assign m_axis_tuser  = fifo_rd_data[DATA_WIDTH+TUSER_WIDTH-1:DATA_WIDTH];
+    assign m_axis_tdest  = fifo_rd_data[DATA_WIDTH+TUSER_WIDTH+TDEST_WIDTH-1:DATA_WIDTH+TUSER_WIDTH];
     assign m_axis_tlast  = fifo_rd_valid && ((stream_word_cnt + 1'b1) >= stream_total_len);
     assign fifo_rd_ready = m_axis_tready;
 

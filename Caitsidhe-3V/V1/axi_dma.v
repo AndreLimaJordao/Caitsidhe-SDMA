@@ -2,20 +2,26 @@
 // axi_dma.v
 // -----------------------------------------------------------------------------
 // DMA com MM2S e S2MM operando SIMULTANEAMENTE, pensado para formar um loop
-// com um periférico externo via AXI4-Stream:
+// com um periférico externo via AXI4-Stream, incluindo os canais laterais
+// TUSER e TDEST (larguras configuráveis por parâmetro):
 //
-//        memória --(AXI4 read)--> [FIFO MM2S] --(AXI4-Stream M)--> periférico
-//                                                                      |
-//        memória <--(AXI4 write)-- [FIFO S2MM] <--(AXI4-Stream S)------+
+//   memória --(AXI4 read)--> [FIFO MM2S: TDATA+TUSER+TDEST] --(AXI4-Stream M)--> periférico
+//                                                                                    |
+//   memória <--(AXI4 write)-- [FIFO S2MM: TDATA+TUSER+TDEST] <--(AXI4-Stream S)------+
 //
-// Configuração via registradores AXI4-Lite (32 bits cada):
-//   BASE_ADDR  - endereço fonte do MM2S
-//   LENGTH     - nº de palavras de 32 bits (mesmo valor vale para os dois
-//                sentidos, já que MM2S e S2MM operam em loop simultâneo)
-//   DEST_ADDR  - endereço destino do S2MM
-//   STATUS     - somente leitura, ver mapa de bits abaixo
-//   START      - escrever bit0=1 dispara MM2S e S2MM juntos
-//   CONFIG     - reservado para uso futuro
+// TUSER e TDEST trafegam empacotados junto com o dado dentro da MESMA FIFO
+// genérica (dma_fifo.v) usada para TDATA — não foi necessário alterar o
+// módulo de FIFO, que continua largura-agnóstico.
+//
+//   - No MM2S, TUSER/TDEST são valores fixos por transferência, vindos dos
+//     registradores MM2S_TUSER / MM2S_TDEST (ex.: útil para marcar toda uma
+//     transferência com uma tag de taint ou um destino de roteamento fixo).
+//   - No S2MM, o último TUSER/TDEST recebidos do periférico ficam disponíveis
+//     em registradores de status (S2MM_LAST_TUSER / S2MM_LAST_TDEST) para
+//     inspeção via software.
+//
+// Configuração via registradores AXI4-Lite (32 bits cada) — ver axi_lite_regs.v
+// para o mapa de endereços completo.
 //
 // Mapa de bits do STATUS:
 //   bit0 mm2s_busy      bit1 mm2s_done (sticky até próximo start)
@@ -23,13 +29,15 @@
 //   bit4 mm2s_error     bit5 s2mm_error
 //
 // As FIFOs (dma_fifo.v) são módulos separados, importados aqui, com
-// profundidade configurável via parâmetro.
+// profundidade e largura (TDATA+TUSER+TDEST) configuráveis via parâmetro.
 // =============================================================================
 
 module axi_dma #(
-    parameter integer C_S_AXI_LITE_ADDR_WIDTH = 5,
+    parameter integer C_S_AXI_LITE_ADDR_WIDTH = 6,
     parameter integer C_M_AXI_ADDR_WIDTH       = 32,
     parameter integer C_DATA_WIDTH             = 32,   // largura fixa de palavra: 32 bits
+    parameter integer C_TUSER_WIDTH            = 8,    // largura do TUSER (ex.: tag de taint)
+    parameter integer C_TDEST_WIDTH            = 4,    // largura do TDEST (ex.: id de roteamento/bypass)
     parameter integer C_MM2S_FIFO_DEPTH        = 16,   // profundidade da FIFO de saída (config.)
     parameter integer C_S2MM_FIFO_DEPTH        = 16    // profundidade da FIFO de entrada (config.)
 ) (
@@ -78,18 +86,22 @@ module axi_dma #(
     input  wire                                m_axi_mm2s_rlast,
 
     // =====================================================================
-    // AXI4-Stream mestre (MM2S -> periférico externo)
+    // AXI4-Stream mestre (MM2S -> periférico externo), com TUSER/TDEST
     // =====================================================================
     output wire                                m_axis_mm2s_tvalid,
     output wire [C_DATA_WIDTH-1:0]             m_axis_mm2s_tdata,
+    output wire [C_TUSER_WIDTH-1:0]            m_axis_mm2s_tuser,
+    output wire [C_TDEST_WIDTH-1:0]            m_axis_mm2s_tdest,
     output wire                                m_axis_mm2s_tlast,
     input  wire                                m_axis_mm2s_tready,
 
     // =====================================================================
-    // AXI4-Stream escravo (periférico externo -> S2MM)
+    // AXI4-Stream escravo (periférico externo -> S2MM), com TUSER/TDEST
     // =====================================================================
     input  wire                                s_axis_s2mm_tvalid,
     input  wire [C_DATA_WIDTH-1:0]             s_axis_s2mm_tdata,
+    input  wire [C_TUSER_WIDTH-1:0]            s_axis_s2mm_tuser,
+    input  wire [C_TDEST_WIDTH-1:0]            s_axis_s2mm_tdest,
     input  wire                                s_axis_s2mm_tlast,
     output wire                                s_axis_s2mm_tready,
 
@@ -114,6 +126,8 @@ module axi_dma #(
     output wire                                m_axi_s2mm_bready
 );
 
+    localparam integer PKT_WIDTH = C_DATA_WIDTH + C_TUSER_WIDTH + C_TDEST_WIDTH;
+
     // -------------------------------------------------------------------
     // Registradores de configuração
     // -------------------------------------------------------------------
@@ -121,8 +135,12 @@ module axi_dma #(
     wire [31:0] reg_length;
     wire [31:0] reg_dest_addr;
     wire [31:0] reg_config; // reservado; não conectado ao datapath por enquanto
+    wire [31:0] reg_mm2s_tuser;
+    wire [31:0] reg_mm2s_tdest;
     wire        start_pulse;
     wire [31:0] status_word;
+    wire [31:0] s2mm_last_tuser_word;
+    wire [31:0] s2mm_last_tdest_word;
 
     axi_lite_regs #(
         .ADDR_WIDTH(C_S_AXI_LITE_ADDR_WIDTH),
@@ -153,12 +171,16 @@ module axi_dma #(
         .s_axi_rvalid  (s_axi_rvalid),
         .s_axi_rready  (s_axi_rready),
 
-        .reg_base_addr (reg_base_addr),
-        .reg_length    (reg_length),
-        .reg_dest_addr (reg_dest_addr),
-        .reg_config    (reg_config),
-        .start_pulse   (start_pulse),
-        .status_in     (status_word)
+        .reg_base_addr  (reg_base_addr),
+        .reg_length     (reg_length),
+        .reg_dest_addr  (reg_dest_addr),
+        .reg_config     (reg_config),
+        .reg_mm2s_tuser (reg_mm2s_tuser),
+        .reg_mm2s_tdest (reg_mm2s_tdest),
+        .start_pulse    (start_pulse),
+        .status_in      (status_word),
+        .s2mm_last_tuser(s2mm_last_tuser_word),
+        .s2mm_last_tdest(s2mm_last_tdest_word)
     );
 
     // -------------------------------------------------------------------
@@ -166,6 +188,11 @@ module axi_dma #(
     // -------------------------------------------------------------------
     wire mm2s_busy, mm2s_done, mm2s_error;
     wire s2mm_busy, s2mm_done, s2mm_error;
+    wire [C_TUSER_WIDTH-1:0] s2mm_last_tuser;
+    wire [C_TDEST_WIDTH-1:0] s2mm_last_tdest;
+
+    assign s2mm_last_tuser_word = {{(32-C_TUSER_WIDTH){1'b0}}, s2mm_last_tuser};
+    assign s2mm_last_tdest_word = {{(32-C_TDEST_WIDTH){1'b0}}, s2mm_last_tdest};
 
     // "done" sticky: fica em 1 até o próximo start_pulse
     reg mm2s_done_sticky, s2mm_done_sticky;
@@ -199,15 +226,15 @@ module axi_dma #(
                            mm2s_busy};        // bit0
 
     // -------------------------------------------------------------------
-    // FIFO de saída do MM2S (memória -> stream), módulo importado
+    // FIFO de saída do MM2S (memória -> stream): TDATA+TUSER+TDEST empacotados
     // -------------------------------------------------------------------
-    wire                     mm2s_fifo_wr_valid, mm2s_fifo_wr_ready;
-    wire [C_DATA_WIDTH-1:0]  mm2s_fifo_wr_data;
-    wire                     mm2s_fifo_rd_valid, mm2s_fifo_rd_ready;
-    wire [C_DATA_WIDTH-1:0]  mm2s_fifo_rd_data;
+    wire                  mm2s_fifo_wr_valid, mm2s_fifo_wr_ready;
+    wire [PKT_WIDTH-1:0]  mm2s_fifo_wr_data;
+    wire                  mm2s_fifo_rd_valid, mm2s_fifo_rd_ready;
+    wire [PKT_WIDTH-1:0]  mm2s_fifo_rd_data;
 
     dma_fifo #(
-        .DATA_WIDTH (C_DATA_WIDTH),
+        .DATA_WIDTH (PKT_WIDTH),
         .DEPTH      (C_MM2S_FIFO_DEPTH)
     ) u_mm2s_fifo (
         .clk      (clk),
@@ -224,15 +251,15 @@ module axi_dma #(
     );
 
     // -------------------------------------------------------------------
-    // FIFO de entrada do S2MM (stream -> memória), módulo importado
+    // FIFO de entrada do S2MM (stream -> memória): TDATA+TUSER+TDEST empacotados
     // -------------------------------------------------------------------
-    wire                     s2mm_fifo_wr_valid, s2mm_fifo_wr_ready;
-    wire [C_DATA_WIDTH-1:0]  s2mm_fifo_wr_data;
-    wire                     s2mm_fifo_rd_valid, s2mm_fifo_rd_ready;
-    wire [C_DATA_WIDTH-1:0]  s2mm_fifo_rd_data;
+    wire                  s2mm_fifo_wr_valid, s2mm_fifo_wr_ready;
+    wire [PKT_WIDTH-1:0]  s2mm_fifo_wr_data;
+    wire                  s2mm_fifo_rd_valid, s2mm_fifo_rd_ready;
+    wire [PKT_WIDTH-1:0]  s2mm_fifo_rd_data;
 
     dma_fifo #(
-        .DATA_WIDTH (C_DATA_WIDTH),
+        .DATA_WIDTH (PKT_WIDTH),
         .DEPTH      (C_S2MM_FIFO_DEPTH)
     ) u_s2mm_fifo (
         .clk      (clk),
@@ -252,8 +279,10 @@ module axi_dma #(
     // Motor MM2S
     // -------------------------------------------------------------------
     mm2s_engine #(
-        .ADDR_WIDTH (C_M_AXI_ADDR_WIDTH),
-        .DATA_WIDTH (C_DATA_WIDTH)
+        .ADDR_WIDTH  (C_M_AXI_ADDR_WIDTH),
+        .DATA_WIDTH  (C_DATA_WIDTH),
+        .TUSER_WIDTH (C_TUSER_WIDTH),
+        .TDEST_WIDTH (C_TDEST_WIDTH)
     ) u_mm2s (
         .clk         (clk),
         .rst_n       (rst_n),
@@ -261,6 +290,8 @@ module axi_dma #(
         .start       (start_pulse),
         .base_addr   (reg_base_addr),
         .length      (reg_length),
+        .tuser_cfg   (reg_mm2s_tuser[C_TUSER_WIDTH-1:0]),
+        .tdest_cfg   (reg_mm2s_tdest[C_TDEST_WIDTH-1:0]),
         .busy        (mm2s_busy),
         .done        (mm2s_done),
         .error       (mm2s_error),
@@ -288,6 +319,8 @@ module axi_dma #(
 
         .m_axis_tvalid (m_axis_mm2s_tvalid),
         .m_axis_tdata  (m_axis_mm2s_tdata),
+        .m_axis_tuser  (m_axis_mm2s_tuser),
+        .m_axis_tdest  (m_axis_mm2s_tdest),
         .m_axis_tlast  (m_axis_mm2s_tlast),
         .m_axis_tready (m_axis_mm2s_tready)
     );
@@ -296,8 +329,10 @@ module axi_dma #(
     // Motor S2MM
     // -------------------------------------------------------------------
     s2mm_engine #(
-        .ADDR_WIDTH (C_M_AXI_ADDR_WIDTH),
-        .DATA_WIDTH (C_DATA_WIDTH)
+        .ADDR_WIDTH  (C_M_AXI_ADDR_WIDTH),
+        .DATA_WIDTH  (C_DATA_WIDTH),
+        .TUSER_WIDTH (C_TUSER_WIDTH),
+        .TDEST_WIDTH (C_TDEST_WIDTH)
     ) u_s2mm (
         .clk         (clk),
         .rst_n       (rst_n),
@@ -309,8 +344,13 @@ module axi_dma #(
         .done        (s2mm_done),
         .error       (s2mm_error),
 
+        .last_tuser  (s2mm_last_tuser),
+        .last_tdest  (s2mm_last_tdest),
+
         .s_axis_tvalid (s_axis_s2mm_tvalid),
         .s_axis_tdata  (s_axis_s2mm_tdata),
+        .s_axis_tuser  (s_axis_s2mm_tuser),
+        .s_axis_tdest  (s_axis_s2mm_tdest),
         .s_axis_tlast  (s_axis_s2mm_tlast),
         .s_axis_tready (s_axis_s2mm_tready),
 
