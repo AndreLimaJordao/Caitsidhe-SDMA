@@ -1,14 +1,22 @@
 `timescale 1ns/1ps
 // =============================================================================
-// tb_axi_dma.v
+// tb_axi_dma_loop.v
 // -----------------------------------------------------------------------------
-// Testbench (smoke test): programa o DMA via AXI4-Lite, faz loopback direto 
-// do AXI4-Stream de saída (MM2S) para o de entrada (S2MM) simulando um
+// Testbench de fumaça (smoke test): programa o DMA via AXI4-Lite, faz loopback
+// direto do AXI4-Stream de saída (MM2S) para o de entrada (S2MM) simulando um
 // periférico "pass-through", e verifica se os dados escritos em DEST_ADDR
 // batem com os dados originais lidos de BASE_ADDR.
+//
+// As memórias comportamentais (src_mem/dst_mem) têm DATA_W+TUSER_W = 34 bits
+// por palavra: os 2 bits mais significativos são o metadado de segurança
+// (TUSER) daquela palavra específica, que o wrapper AXI4 do MM2S extrai e
+// joga no TUSER do AXI4-Stream, e que o wrapper AXI4 do S2MM junta de volta
+// ao TDATA para escrever na memória destino. Cada palavra fonte usa uma tag
+// de segurança diferente para validar que o metadado realmente viaja
+// junto com o dado, por palavra, e não como um valor fixo por transferência.
 // =============================================================================
 
-module tb_axi_dma;
+module tb_axi_dma_loop;
 
     localparam ADDR_W = 32;
     localparam DATA_W = 32;
@@ -19,7 +27,7 @@ module tb_axi_dma;
     always #5 clk = ~clk; // 100 MHz
 
     // ---- AXI4-Lite (config) ----
-    reg  [4:0]  s_axi_awaddr;
+    reg  [5:0]  s_axi_awaddr;
     reg         s_axi_awvalid;
     wire        s_axi_awready;
     reg  [31:0] s_axi_wdata;
@@ -29,7 +37,7 @@ module tb_axi_dma;
     wire [1:0]  s_axi_bresp;
     wire        s_axi_bvalid;
     reg         s_axi_bready;
-    reg  [4:0]  s_axi_araddr;
+    reg  [5:0]  s_axi_araddr;
     reg         s_axi_arvalid;
     wire        s_axi_arready;
     wire [31:0] s_axi_rdata;
@@ -44,17 +52,22 @@ module tb_axi_dma;
     wire [1:0]        m_axi_mm2s_arburst;
     wire              m_axi_mm2s_arvalid;
     reg               m_axi_mm2s_arready;
-    reg  [DATA_W-1:0] m_axi_mm2s_rdata;
+    localparam MEM_W = DATA_W + 2; // DATA_W + TUSER_W: largura da palavra de memória (34 bits)
+    reg  [MEM_W-1:0]  m_axi_mm2s_rdata;
     reg  [1:0]        m_axi_mm2s_rresp;
     reg               m_axi_mm2s_rvalid;
     wire              m_axi_mm2s_rready;
     reg               m_axi_mm2s_rlast;
 
     // ---- stream mm2s -> s2mm (loopback direto = "periférico") ----
-    wire              axis_tvalid;
-    wire [DATA_W-1:0] axis_tdata;
-    wire              axis_tlast;
-    wire              axis_tready;
+    localparam TUSER_W = 2;
+    localparam TDEST_W = 4;
+    wire                axis_tvalid;
+    wire [DATA_W-1:0]   axis_tdata;
+    wire [TUSER_W-1:0]  axis_tuser;
+    wire [TDEST_W-1:0]  axis_tdest;
+    wire                axis_tlast;
+    wire                axis_tready;
 
     // ---- AXI4 s2mm (write) ----
     wire [ADDR_W-1:0] m_axi_s2mm_awaddr;
@@ -63,7 +76,7 @@ module tb_axi_dma;
     wire [1:0]        m_axi_s2mm_awburst;
     wire              m_axi_s2mm_awvalid;
     reg               m_axi_s2mm_awready;
-    wire [DATA_W-1:0] m_axi_s2mm_wdata;
+    wire [MEM_W-1:0]  m_axi_s2mm_wdata;
     wire [3:0]        m_axi_s2mm_wstrb;
     wire              m_axi_s2mm_wlast;
     wire              m_axi_s2mm_wvalid;
@@ -72,19 +85,21 @@ module tb_axi_dma;
     reg               m_axi_s2mm_bvalid;
     wire              m_axi_s2mm_bready;
 
-    // ---- memórias comportamentais ----
-    reg [31:0] src_mem [0:1023];
-    reg [31:0] dst_mem [0:1023];
+    // ---- memórias comportamentais (34 bits: 32 de dado + 2 de segurança) ----
+    reg [MEM_W-1:0] src_mem [0:1023];
+    reg [MEM_W-1:0] dst_mem [0:1023];
 
     integer i;
 
     // =====================================================================
     // DUT - Device Under Test: instância do DMA AXI4
     // =====================================================================
-    axi_dma_stream_loop #(
-        .C_S_AXI_LITE_ADDR_WIDTH (5),
+    axi_dma #(
+        .C_S_AXI_LITE_ADDR_WIDTH (6),
         .C_M_AXI_ADDR_WIDTH      (ADDR_W),
         .C_DATA_WIDTH            (DATA_W),
+        .C_TUSER_WIDTH           (TUSER_W),
+        .C_TDEST_WIDTH           (TDEST_W),
         .C_MM2S_FIFO_DEPTH       (16),
         .C_S2MM_FIFO_DEPTH       (16)
     ) dut (
@@ -105,9 +120,11 @@ module tb_axi_dma;
         .m_axi_mm2s_rlast  (m_axi_mm2s_rlast),
 
         .m_axis_mm2s_tvalid(axis_tvalid), .m_axis_mm2s_tdata(axis_tdata),
+        .m_axis_mm2s_tuser (axis_tuser),  .m_axis_mm2s_tdest(axis_tdest),
         .m_axis_mm2s_tlast (axis_tlast),  .m_axis_mm2s_tready(axis_tready),
 
         .s_axis_s2mm_tvalid(axis_tvalid), .s_axis_s2mm_tdata(axis_tdata),
+        .s_axis_s2mm_tuser (axis_tuser),  .s_axis_s2mm_tdest(axis_tdest),
         .s_axis_s2mm_tlast (axis_tlast),  .s_axis_s2mm_tready(axis_tready),
 
         .m_axi_s2mm_awaddr (m_axi_s2mm_awaddr), .m_axi_s2mm_awlen(m_axi_s2mm_awlen),
@@ -206,7 +223,7 @@ module tb_axi_dma;
     // =====================================================================
     // Tarefas de acesso ao barramento AXI4-Lite (bus functional model simples)
     // =====================================================================
-    task axil_write(input [4:0] addr, input [31:0] data);
+    task axil_write(input [5:0] addr, input [31:0] data);
         begin
             @(posedge clk);
             s_axi_awaddr  <= addr;
@@ -225,7 +242,7 @@ module tb_axi_dma;
         end
     endtask
 
-    task axil_read(input [4:0] addr, output [31:0] data);
+    task axil_read(input [5:0] addr, output [31:0] data);
         begin
             @(posedge clk);
             s_axi_araddr  <= addr;
@@ -250,10 +267,13 @@ module tb_axi_dma;
         s_axi_awaddr=0; s_axi_awvalid=0; s_axi_wdata=0; s_axi_wstrb=0; s_axi_wvalid=0; s_axi_bready=0;
         s_axi_araddr=0; s_axi_arvalid=0; s_axi_rready=0;
 
-        // inicializa memória fonte com um padrão conhecido
+        // inicializa memória fonte com um padrão conhecido: cada palavra tem
+        // seus próprios 2 bits de segurança (i[1:0]) além do dado de 32 bits,
+        // para validar que o metadado viaja junto por palavra (e não como um
+        // valor fixo por transferência).
         for (i = 0; i < NWORDS; i = i + 1) begin
-            src_mem[i] = 32'hA000_0000 + i;
-            dst_mem[i] = 32'h0;
+            src_mem[i] = {i[1:0], 32'hA000_0000 + i};
+            dst_mem[i] = {MEM_W{1'b0}};
         end
 
         rst_n = 0;
@@ -262,21 +282,25 @@ module tb_axi_dma;
         repeat (5) @(posedge clk);
 
         // Programa registradores: BASE_ADDR=0, LENGTH=NWORDS, DEST_ADDR=0x100
-        axil_write(5'h00, 32'h0000_0000); // BASE_ADDR
-        axil_write(5'h04, NWORDS);        // LENGTH
-        axil_write(5'h08, 32'h0000_0100); // DEST_ADDR (offset 0x100 -> índice 64)
-        axil_write(5'h10, 32'h0000_0001); // START
+        axil_write(6'h00, 32'h0000_0000); // BASE_ADDR
+        axil_write(6'h04, NWORDS);        // LENGTH
+        axil_write(6'h08, 32'h0000_0100); // DEST_ADDR (offset 0x100 -> índice 64)
+        // MM2S_TUSER (0x18) é reservado agora: o TUSER vem embutido em cada
+        // palavra de memória, não é mais configurado aqui.
+        axil_write(6'h1C, 32'h0000_0007); // MM2S_TDEST (destino de roteamento de teste)
+        axil_write(6'h10, 32'h0000_0001); // START
 
         // Aguarda conclusão via polling do STATUS (bit1=mm2s_done, bit3=s2mm_done)
         status_val = 0;
         while (status_val[3:1] !== 3'b101) begin
-            axil_read(5'h0C, status_val);
+            axil_read(6'h0C, status_val);
             @(posedge clk);
         end
 
         repeat (5) @(posedge clk);
 
-        // Verifica os dados na memória destino
+        // Verifica os dados na memória destino, incluindo os 2 bits de
+        // segurança de cada palavra (comparação da palavra de 34 bits inteira)
         for (i = 0; i < NWORDS; i = i + 1) begin
             if (dst_mem[64 + i] !== src_mem[i]) begin
                 $display("FALHA na palavra %0d: esperado=%h obtido=%h", i, src_mem[i], dst_mem[64+i]);
@@ -284,7 +308,25 @@ module tb_axi_dma;
             end
         end
 
-        $display("SUCESSO: todas as %0d palavras foram transferidas corretamente via loop MM2S->Stream->S2MM.", NWORDS);
+        // Verifica se o TDEST configurado no MM2S (tag de roteamento fixa)
+        // foi capturado pelo S2MM como "último recebido" (loopback direto)
+        axil_read(6'h24, status_val);
+        if (status_val !== 32'h0000_0007) begin
+            $display("FALHA: S2MM_LAST_TDEST esperado=7 obtido=%h", status_val);
+            $fatal;
+        end
+
+        // Verifica se o último TUSER recebido pelo S2MM bate com os 2 bits de
+        // segurança embutidos na última palavra da memória fonte (tag por
+        // palavra, não mais um valor fixo por transferência)
+        axil_read(6'h20, status_val);
+        if (status_val !== {30'd0, src_mem[NWORDS-1][MEM_W-1:MEM_W-2]}) begin
+            $display("FALHA: S2MM_LAST_TUSER esperado=%h obtido=%h",
+                      src_mem[NWORDS-1][MEM_W-1:MEM_W-2], status_val);
+            $fatal;
+        end
+
+        $display("SUCESSO: todas as %0d palavras (dado + 2 bits de seguranca) foram transferidas corretamente via loop MM2S->Stream->S2MM.", NWORDS);
         $finish;
     end
 

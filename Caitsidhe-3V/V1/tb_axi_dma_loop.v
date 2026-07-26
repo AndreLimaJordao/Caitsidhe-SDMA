@@ -51,7 +51,7 @@ module tb_axi_dma_loop;
     reg               m_axi_mm2s_rlast;
 
     // ---- stream mm2s -> s2mm (loopback direto = "periférico") ----
-    localparam TUSER_W = 8;
+    localparam TUSER_W = 2;
     localparam TDEST_W = 4;
     wire                axis_tvalid;
     wire [DATA_W-1:0]   axis_tdata;

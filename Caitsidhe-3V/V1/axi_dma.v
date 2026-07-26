@@ -36,7 +36,7 @@ module axi_dma #(
     parameter integer C_S_AXI_LITE_ADDR_WIDTH = 6,
     parameter integer C_M_AXI_ADDR_WIDTH       = 32,
     parameter integer C_DATA_WIDTH             = 32,   // largura fixa de palavra: 32 bits
-    parameter integer C_TUSER_WIDTH            = 8,    // largura do TUSER (ex.: tag de taint)
+    parameter integer C_TUSER_WIDTH            = 2,    // largura do TUSER (ex.: tag de taint)
     parameter integer C_TDEST_WIDTH            = 4,    // largura do TDEST (ex.: id de roteamento/bypass)
     parameter integer C_MM2S_FIFO_DEPTH        = 16,   // profundidade da FIFO de saída (config.)
     parameter integer C_S2MM_FIFO_DEPTH        = 16    // profundidade da FIFO de entrada (config.)
