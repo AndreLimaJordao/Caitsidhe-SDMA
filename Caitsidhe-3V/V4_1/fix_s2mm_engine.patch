@@ -1,0 +1,20 @@
+--- rtl/s2mm_engine.v	2026-09-28 01:55:19.719366542 +0000
++++ rtl_fixed/s2mm_engine.v	2026-09-28 01:58:32.492202404 +0000
+@@ -136,7 +136,16 @@
+     wire [TUSER_WIDTH-1:0] fifo_rd_tuser = fifo_rd_data[DATA_WIDTH+TUSER_WIDTH-1:DATA_WIDTH];
+ 
+     // Só emite novo AW quando há dado disponível na FIFO de entrada para escrever
+-    wire aw_start_cond = (state == S_ADDR) && !m_axi_awvalid && fifo_rd_valid;
++    // FIX: sem o flag aw_accepted, se AWREADY chega antes de WREADY o motor emite um
++    // 2o AW para o mesmo endereço (awvalid cai, state ainda é S_ADDR e a FIFO tem dado).
++    // O flag é limpo pela resposta B (que sempre vem depois do AW aceito).
++    reg aw_accepted;
++    always @(posedge clk or negedge rst_n) begin
++        if (!rst_n)                              aw_accepted <= 1'b0;
++        else if (m_axi_bvalid && m_axi_bready)   aw_accepted <= 1'b0;
++        else if (m_axi_awvalid && m_axi_awready) aw_accepted <= 1'b1;
++    end
++    wire aw_start_cond = (state == S_ADDR) && !m_axi_awvalid && !aw_accepted && fifo_rd_valid;
+ 
+     always @(posedge clk or negedge rst_n) begin
+         if (!rst_n) begin

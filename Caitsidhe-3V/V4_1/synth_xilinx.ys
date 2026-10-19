@@ -1,0 +1,6 @@
+read_verilog axi_dma.v axi_lite_regs.v dma_fifo.v mm2s_engine.v s2mm_engine.v
+read_verilog axis_skid_buffer.v axis_xor_wrapper.v taint_policy.v chacha20_core.v axis_chacha20_wrapper.v
+hierarchy -check -top axi_dma
+synth_xilinx -family xc7 -top axi_dma
+stat
+check

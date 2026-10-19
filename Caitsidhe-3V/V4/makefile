@@ -1,6 +1,7 @@
 IVERILOG := iverilog
 VVP      := vvp
 GTKWAVE  := gtkwave
+YOSYS    ?= yosys
 
 # Flags do Icarus Verilog
 IVFLAGS := -g2005 -Wall
@@ -21,6 +22,10 @@ RTL_CRYPTO := \
 	taint_policy.v \
 	chacha20_core.v \
 	axis_chacha20_wrapper.v
+
+RTL_SYNTH := $(RTL_DMA) $(RTL_CRYPTO)
+SYNTH_SCRIPT := synth_xilinx.ys
+SYNTH_REPORT := synth_xc7a35t_report.txt
 
 # ------------------------------------------------------------------------------
 # Testbench 1: DMA Loopback Original
@@ -57,7 +62,7 @@ else
 	RM := rm -f
 endif
 
-.PHONY: all run-all compile-all clean \
+.PHONY: all run-all compile-all synth-xilinx clean \
         sim-dma run-dma wave-dma \
         sim-crypto run-crypto wave-crypto \
         sim-dma-crypto run-dma-crypto wave-dma-crypto
@@ -68,6 +73,14 @@ all: run-all
 run-all: run-dma run-crypto run-dma-crypto
 
 compile-all: $(OUT_DMA) $(OUT_CRYPTO) $(OUT_INTEG)
+
+# ============================================================================
+# Síntese Xilinx Artix-7 (referência: FPGA XC7A35T, classe Basys 3)
+# ============================================================================
+$(SYNTH_REPORT): $(RTL_SYNTH) $(SYNTH_SCRIPT)
+	$(YOSYS) -s $(SYNTH_SCRIPT) 2>&1 | tee $@
+
+synth-xilinx: $(SYNTH_REPORT)
 
 # ==============================================================================
 # 1. Simulação: DMA Loopback Original

@@ -1,0 +1,19 @@
+--- rtl/axis_chacha20_wrapper.v	2026-09-28 01:55:19.717978242 +0000
++++ rtl_fixed/axis_chacha20_wrapper.v	2026-09-28 01:59:00.662219281 +0000
+@@ -103,9 +103,15 @@
+ 
+                 if (s_axis_tlast || word_index == WORDS_PER_BLOCK - 1) begin
+                     word_index    <= 4'd0;
+-                    block_counter <= block_counter + 1'b1;
++                    // FIX: o bloco seguinte usa (contador do bloco atual)+1, e o contador
++                    // do 1o bloco e' initial_counter (antes block_counter partia de 0).
++                    block_counter <= effective_counter + 1'b1;
+                 end else begin
+                     word_index <= word_index + 1'b1;
++                    // FIX: memoriza initial_counter ja' na 1a palavra, senao a 2a palavra
++                    // passa a usar block_counter (=0) com o bloco ainda em andamento.
++                    if (!block_started)
++                        block_counter <= initial_counter;
+                 end
+             end
+         end
