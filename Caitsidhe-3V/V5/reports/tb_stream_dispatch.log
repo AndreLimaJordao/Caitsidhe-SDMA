@@ -1,0 +1,5 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: STREAM_DISPATCH bypass / demo transform / stalls / rejection / malformed length
+tb/tb_stream_dispatch.sv:106: $finish called at 470000 (1ps)

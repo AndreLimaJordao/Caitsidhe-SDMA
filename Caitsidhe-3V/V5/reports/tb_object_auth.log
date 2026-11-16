@@ -1,0 +1,5 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: OBJECT_AUTH HMAC-SHA256 SOF header + trusted index + payload gate
+tb/tb_object_auth.sv:57: $finish called at 280000 (1ps)

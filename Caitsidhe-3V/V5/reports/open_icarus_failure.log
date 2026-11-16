@@ -1,0 +1,2 @@
+COMMAND: C:\iverilog\bin\iverilog.exe -g2012 -s caitsithe_trace -o C:\Users\andre\Documents\Codex\2026-11-13\pod\outputs\caitsithe\build\open\axi_lite\simulation.vvp rtl/cpu/caitsithe_mmio.sv rtl/axi/caitsithe_axi_lite.sv tb/axi_lite/tb_caitsithe_axi_lite.sv C:\Users\andre\Documents\Codex\2026-11-13\pod\outputs\caitsithe\build\open\axi_lite\trace_wrapper.sv
+EXIT: 3221225477

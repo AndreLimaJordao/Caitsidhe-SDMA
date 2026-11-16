@@ -1,0 +1,5 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: SOF structural header parser (NOT authentication)
+tb/tb_header_parser.sv:32: $finish called at 351000 (1ps)

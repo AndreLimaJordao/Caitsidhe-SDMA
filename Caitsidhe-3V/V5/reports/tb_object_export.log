@@ -1,0 +1,6 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: OBJECT_EXPORT object ID -> lock+SOF auth -> AXI payload -> AEAD -> protected commit
+PASS: OBJECT_EXPORT forbidden route and modified payload denied before source DMA
+tb/tb_object_export.sv:160: $finish called at 9930000 (1ps)

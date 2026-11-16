@@ -1,0 +1,2 @@
+COMMAND: C:\msys64\ucrt64\bin\gcc.exe -std=c11 -Wall -Wextra -Werror -pedantic firmware/driver/caitsithe.c firmware/driver/test_caitsithe.c -o C:\Users\andre\Documents\Codex\2026-11-13\pod\outputs\caitsithe\build\open\driver\test_driver.exe
+EXIT: 0

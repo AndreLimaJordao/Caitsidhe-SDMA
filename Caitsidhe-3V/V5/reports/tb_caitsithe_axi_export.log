@@ -1,0 +1,6 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: AXI_LITE integrated AXI master BFM triggers authenticated object export (no CPU)
+PASS: AXI_LITE integrated AXI status/length, ciphertext, tag, write lock and commit visibility
+tb/axi_lite/tb_caitsithe_axi_export.sv:219: $finish called at 5610000 (1ps)

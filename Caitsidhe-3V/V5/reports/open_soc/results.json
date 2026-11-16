@@ -1,0 +1,70 @@
+[
+  {
+    "scenario": "soc_export",
+    "result": "PASS",
+    "tool": "Verilator 5.054 + G++ 16.2.0",
+    "stages_checked": 22,
+    "metrics": {
+      "instruction_fetches": 724,
+      "commands": 2,
+      "source_reads": 2
+    }
+  },
+  {
+    "scenario": "soc_tampered",
+    "result": "PASS",
+    "tool": "Verilator 5.054 + G++ 16.2.0",
+    "stages_checked": 18,
+    "metrics": {
+      "instruction_fetches": 701,
+      "commands": 2,
+      "source_reads": 0
+    }
+  },
+  {
+    "scenario": "soc_bad_tag",
+    "result": "PASS",
+    "tool": "Verilator 5.054 + G++ 16.2.0",
+    "stages_checked": 18,
+    "metrics": {
+      "instruction_fetches": 699,
+      "commands": 2,
+      "source_reads": 1
+    }
+  },
+  {
+    "scenario": "soc_private_read",
+    "result": "PASS",
+    "tool": "Verilator 5.054 + G++ 16.2.0",
+    "stages_checked": 18,
+    "metrics": {
+      "instruction_fetches": 255,
+      "commands": 0,
+      "source_reads": 0
+    }
+  },
+  {
+    "scenario": "axi_master",
+    "result": "PASS",
+    "tool": "Verilator 5.054 + G++ 16.2.0",
+    "stages_checked": 12
+  },
+  {
+    "scenario": "axi_fabric",
+    "result": "PASS",
+    "tool": "Verilator 5.054 + G++ 16.2.0",
+    "stages_checked": 12
+  },
+  {
+    "scenario": "tagged_export",
+    "result": "PASS",
+    "tool": "Verilator 5.054 + G++ 16.2.0",
+    "stages_checked": 17
+  },
+  {
+    "scenario": "driver",
+    "result": "PASS",
+    "tool": "GCC host",
+    "stages_checked": 2
+  }
+]

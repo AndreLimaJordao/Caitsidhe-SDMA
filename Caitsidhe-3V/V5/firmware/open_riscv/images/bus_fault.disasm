@@ -1,0 +1,114 @@
+
+C:\Users\andre\Documents\Codex\2026-11-13\pod\outputs\caitsithe\firmware\open_riscv\images\bus_fault.elf:	file format elf32-littleriscv
+
+Disassembly of section .text:
+
+00010000 <_start>:
+   10000: 00001197     	auipc	gp, 0x1
+   10004: 9a418193     	addi	gp, gp, -0x65c
+   10008: 00010117     	auipc	sp, 0x10
+   1000c: ff810113     	addi	sp, sp, -0x8
+   10010: 00000297     	auipc	t0, 0x0
+   10014: 19428293     	addi	t0, t0, 0x194
+   10018: 00000317     	auipc	t1, 0x0
+   1001c: 19c30313     	addi	t1, t1, 0x19c
+   10020: 0062f863     	bgeu	t0, t1, 0x10030 <_start+0x30>
+   10024: 0002a023     	sw	zero, 0x0(t0)
+   10028: 00428293     	addi	t0, t0, 0x4
+   1002c: ff5ff06f     	j	0x10020 <_start+0x20>
+   10030: 00000097     	auipc	ra, 0x0
+   10034: 01c080e7     	jalr	0x1c(ra) <main>
+   10038: 500002b7     	lui	t0, 0x50000
+   1003c: dead0337     	lui	t1, 0xdead0
+   10040: 00130313     	addi	t1, t1, 0x1
+   10044: 0062a023     	sw	t1, 0x0(t0)
+   10048: 0000006f     	j	0x10048 <_start+0x48>
+
+0001004c <main>:
+   1004c: ff010113     	addi	sp, sp, -0x10
+   10050: 00112623     	sw	ra, 0xc(sp)
+   10054: 00812423     	sw	s0, 0x8(sp)
+   10058: 00912223     	sw	s1, 0x4(sp)
+   1005c: dead04b7     	lui	s1, 0xdead0
+   10060: 50000437     	lui	s0, 0x50000
+   10064: 00100513     	li	a0, 0x1
+   10068: 01048493     	addi	s1, s1, 0x10
+   1006c: 00a42223     	sw	a0, 0x4(s0)
+   10070: 00000097     	auipc	ra, 0x0
+   10074: 03c080e7     	jalr	0x3c(ra) <check_memory>
+   10078: 02050463     	beqz	a0, 0x100a0 <main+0x54>
+   1007c: 00200513     	li	a0, 0x2
+   10080: 00a42223     	sw	a0, 0x4(s0)
+   10084: 00001537     	lui	a0, 0x1
+   10088: 00052503     	lw	a0, 0x0(a0)
+   1008c: 00a42423     	sw	a0, 0x8(s0)
+   10090: 0ff0000f     	fence
+   10094: 01048493     	addi	s1, s1, 0x10
+   10098: 00942023     	sw	s1, 0x0(s0)
+   1009c: 0000006f     	j	0x1009c <main+0x50>
+   100a0: 0ff0000f     	fence
+   100a4: 00942023     	sw	s1, 0x0(s0)
+   100a8: 0000006f     	j	0x100a8 <main+0x5c>
+
+000100ac <check_memory>:
+   100ac: 00010537     	lui	a0, 0x10
+   100b0: 1a052503     	lw	a0, 0x1a0(a0)
+   100b4: 1357a5b7     	lui	a1, 0x1357a
+   100b8: bdf58593     	addi	a1, a1, -0x421
+   100bc: 0cb51863     	bne	a0, a1, 0x1018c <check_memory+0xe0>
+   100c0: ff010113     	addi	sp, sp, -0x10
+   100c4: 00400513     	li	a0, 0x4
+   100c8: 000105b7     	lui	a1, 0x10
+   100cc: 1a458593     	addi	a1, a1, 0x1a4
+   100d0: 0005a603     	lw	a2, 0x0(a1)
+   100d4: 0c061063     	bnez	a2, 0x10194 <check_memory+0xe8>
+   100d8: fff50513     	addi	a0, a0, -0x1
+   100dc: 00458593     	addi	a1, a1, 0x4
+   100e0: fe0518e3     	bnez	a0, 0x100d0 <check_memory+0x24>
+   100e4: 00810593     	addi	a1, sp, 0x8
+   100e8: 00800613     	li	a2, 0x8
+   100ec: 03056693     	ori	a3, a0, 0x30
+   100f0: 00a58733     	add	a4, a1, a0
+   100f4: 00150513     	addi	a0, a0, 0x1
+   100f8: 00d70023     	sb	a3, 0x0(a4)
+   100fc: fec518e3     	bne	a0, a2, 0x100ec <check_memory+0x40>
+   10100: 00000513     	li	a0, 0x0
+   10104: 00010593     	mv	a1, sp
+   10108: 00900613     	li	a2, 0x9
+   1010c: 00961613     	slli	a2, a2, 0x9
+   10110: 00400693     	li	a3, 0x4
+   10114: 00c56733     	or	a4, a0, a2
+   10118: 00150513     	addi	a0, a0, 0x1
+   1011c: 00e59023     	sh	a4, 0x0(a1)
+   10120: 00258593     	addi	a1, a1, 0x2
+   10124: fed518e3     	bne	a0, a3, 0x10114 <check_memory+0x68>
+   10128: 00800513     	li	a0, 0x8
+   1012c: 00810593     	addi	a1, sp, 0x8
+   10130: 03000613     	li	a2, 0x30
+   10134: 0005c683     	lbu	a3, 0x0(a1)
+   10138: 04d61e63     	bne	a2, a3, 0x10194 <check_memory+0xe8>
+   1013c: fff50513     	addi	a0, a0, -0x1
+   10140: 00158593     	addi	a1, a1, 0x1
+   10144: 00160613     	addi	a2, a2, 0x1
+   10148: fe0516e3     	bnez	a0, 0x10134 <check_memory+0x88>
+   1014c: 00300593     	li	a1, 0x3
+   10150: 00010513     	mv	a0, sp
+   10154: 00900693     	li	a3, 0x9
+   10158: 00969693     	slli	a3, a3, 0x9
+   1015c: 00055603     	lhu	a2, 0x0(a0)
+   10160: 00068713     	mv	a4, a3
+   10164: 00c69c63     	bne	a3, a2, 0x1017c <check_memory+0xd0>
+   10168: 00b037b3     	snez	a5, a1
+   1016c: fff58593     	addi	a1, a1, -0x1
+   10170: 00250513     	addi	a0, a0, 0x2
+   10174: 00170693     	addi	a3, a4, 0x1
+   10178: fe0792e3     	bnez	a5, 0x1015c <check_memory+0xb0>
+   1017c: 00c74633     	xor	a2, a4, a2
+   10180: 00163513     	seqz	a0, a2
+   10184: 01010113     	addi	sp, sp, 0x10
+   10188: 00008067     	ret
+   1018c: 00000513     	li	a0, 0x0
+   10190: 00008067     	ret
+   10194: 00000513     	li	a0, 0x0
+   10198: 01010113     	addi	sp, sp, 0x10
+   1019c: 00008067     	ret

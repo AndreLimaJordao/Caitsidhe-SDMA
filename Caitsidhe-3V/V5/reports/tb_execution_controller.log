@@ -1,0 +1,5 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: POLICY_CONTROL controller lookup, verification gate, policy, response backpressure
+tb/tb_execution_controller.sv:160: $finish called at 410000 (1ps)

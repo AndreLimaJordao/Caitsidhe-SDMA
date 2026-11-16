@@ -1,0 +1,5 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: TAGGED_DMA protected word tags, commit, partial writes, denial, failure recovery
+tb/tb_tagged_dma.sv:234: $finish called at 1160000 (1ps)

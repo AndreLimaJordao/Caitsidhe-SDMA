@@ -1,0 +1,7 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: POLY1305 Poly1305 RFC8439 known-answer, partial block, backpressure
+PASS: POLY1305 Poly1305 alternate key regression
+PASS: POLY1305 Poly1305 empty input
+tb/tb_poly1305.sv:71: $finish called at 1690000 (1ps)

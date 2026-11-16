@@ -1,0 +1,143 @@
+INFO: [Common 17-3922] A valid Vivado Design Suite ALVEO license has been detected. Your current license is active and will expire on 05-sep-2027.
+#-----------------------------------------------------------
+# Vivado v2026.1.1 (64-bit)
+# SW Build 6605303 on Fri Sep 04 12:46:29 BST 2026
+# IP Build 6603865 on Fri Sep 04 05:05:05 MDT 2026
+# SharedData Build 6605217 on Fri Sep 04 02:50:14 MDT 2026
+# Start of session at: Fri Nov 13 23:41:40 2026
+# Process ID         : 7912
+# Current directory  : C:/AMDDesignTools/2026.1.1/Vivado/bin
+# Command line       : vivado.exe -mode batch -log C:/Users/andre/Documents/Codex/2026-11-13/pod/work/vivado_axi_lite.log -journal C:/Users/andre/Documents/Codex/2026-11-13/pod/work/vivado_axi_lite.jou -source C:/Users/andre/Documents/Codex/2026-11-13/pod/outputs/caitsithe/scripts/vivado_review_xsim.tcl -tclargs axi_lite
+# Log file           : C:/Users/andre/Documents/Codex/2026-11-13/pod/work/vivado_axi_lite.log
+# Journal file       : C:/Users/andre/Documents/Codex/2026-11-13/pod/work/vivado_axi_lite.jou
+# Running On         : Victus
+# Platform           : 
+# Operating System   : 26300
+# Processor Detail   : 13th Gen Intel(R) Core(TM) i5-13420H
+# CPU Frequency      : 2611 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 12
+# Host memory        : 16791 MB
+# Swap memory        : 11811 MB
+# Total Virtual      : 28602 MB
+# Available Virtual  : 10371 MB
+#-----------------------------------------------------------
+source C:/Users/andre/Documents/Codex/2026-11-13/pod/outputs/caitsithe/scripts/vivado_review_xsim.tcl
+# set root [file normalize [file join [file dirname [info script]] ..]]
+# set test axi_lite
+# if {$argc > 0} {set test [lindex $argv 0]}
+# set sources {}
+# switch -- $test {
+#     axi_lite {
+#         set top tb_caitsithe_axi_lite
+#         set sources {rtl/cpu/caitsithe_mmio.sv rtl/axi/caitsithe_axi_lite.sv tb/axi_lite/tb_caitsithe_axi_lite.sv}
+#         set pass {PASS AXI_LITE:}
+#     }
+#     axi_export - tagged_export - rv32_export {
+#         set f [open [file join $root scripts caitsithe_sources.f] r]
+#         foreach line [split [read $f] \n] {
+#             set line [string trim $line]
+#             if {$line ne ""} {lappend sources $line}
+#         }
+#         close $f
+#         switch -- $test {
+#             axi_export {
+#                 set top tb_caitsithe_axi_export
+#                 lappend sources rtl/cpu/caitsithe_mmio.sv rtl/axi/caitsithe_axi_lite.sv tb/axi_lite/tb_caitsithe_axi_export.sv
+#                 set pass {PASS: AXI_LITE integrated AXI status/length}
+#             }
+#             tagged_export {
+#                 set top tb_caitsithe_top
+#                 lappend sources tb/tb_caitsithe_top.sv
+#                 set pass {PASS: TAGGED_EXPORT tag-RAM-backed top forbidden route}
+#             }
+#             rv32_export {
+#                 set top tb_rv32_export
+#                 lappend sources rtl/cpu/rv32_demo_core.sv rtl/cpu/caitsithe_mmio.sv tb/tb_rv32_export.sv
+#                 set pass {PASS: RV32_EXPORT CPU observes commit status/length}
+#             }
+#         }
+#     }
+#     aead {
+#         set top tb_aead
+#         set sources {legacy/chacha20_core.v rtl/operators/poly1305_stream.sv rtl/operators/aead_buffered.sv tb/tb_aead.sv}
+#         set pass {PASS: AEAD invalid tag prevents plaintext release}
+#     }
+#     default {error "Unknown test: $test"}
+# }
+# set out [file join $root build review xsim $test]
+# file mkdir $out
+# file mkdir [file join $out tb]
+# file copy -force [file join $root tb fixtures] [file join $out tb]
+# cd $out
+# proc run_tool {name args} {
+#     set executable [auto_execok $name]
+#     if {[llength $executable] == 0 && [info exists ::env(XILINX_VIVADO)]} {
+#         set candidate [file join $::env(XILINX_VIVADO) bin ${name}.bat]
+#         if {[file exists $candidate]} {set executable [auto_execok $candidate]}
+#     }
+#     if {[llength $executable] == 0} {error "$name is not available; use the Vivado environment"}
+#     puts "Running $name"
+#     set failed [catch {exec {*}$executable {*}$args 2>@1} output options]
+#     puts $output
+#     set log [open ${name}_review.log w]
+#     puts $log $output
+#     close $log
+#     if {$failed} {return -options $options $output}
+#     return $output
+# }
+# set absolute_sources {}
+# foreach source $sources {lappend absolute_sources [file join $root $source]}
+# run_tool xvlog -sv -i $root -work xil_defaultlib {*}$absolute_sources
+Running xvlog
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/andre/Documents/Codex/2026-11-13/pod/outputs/caitsithe/rtl/cpu/caitsithe_mmio.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module caitsithe_mmio
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/andre/Documents/Codex/2026-11-13/pod/outputs/caitsithe/rtl/axi/caitsithe_axi_lite.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module caitsithe_axi_lite
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/andre/Documents/Codex/2026-11-13/pod/outputs/caitsithe/tb/axi_lite/tb_caitsithe_axi_lite.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module tb_caitsithe_axi_lite
+# run_tool xelab -debug typical -s review_snapshot xil_defaultlib.$top
+Running xelab
+Vivado Simulator v2026.1.1
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: C:/AMDDesignTools/2026.1.1/Vivado/bin/unwrapped/win64.o/xelab.exe -debug typical -s review_snapshot xil_defaultlib.tb_caitsithe_axi_lite 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module xil_defaultlib.caitsithe_mmio
+Compiling module xil_defaultlib.caitsithe_axi_lite
+Compiling module xil_defaultlib.tb_caitsithe_axi_lite
+ERROR: [XSIM 43-3409] Failed to compile generated C file xsim.dir/review_snapshot/obj/xsim_1.c.
+ERROR: [XSIM 43-3915] Encountered a fatal error. Cannot continue. Exiting... 
+child process exited abnormally
+Vivado Simulator v2026.1.1
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: C:/AMDDesignTools/2026.1.1/Vivado/bin/unwrapped/win64.o/xelab.exe -debug typical -s review_snapshot xil_defaultlib.tb_caitsithe_axi_lite 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module xil_defaultlib.caitsithe_mmio
+Compiling module xil_defaultlib.caitsithe_axi_lite
+Compiling module xil_defaultlib.tb_caitsithe_axi_lite
+ERROR: [XSIM 43-3409] Failed to compile generated C file xsim.dir/review_snapshot/obj/xsim_1.c.
+ERROR: [XSIM 43-3915] Encountered a fatal error. Cannot continue. Exiting... 
+child process exited abnormally
+    while executing
+"exec {*}$executable {*}$args 2>@1"
+    invoked from within
+"if {$failed} {return -options $options $output}"
+    (procedure "run_tool" line 14)
+    invoked from within
+"run_tool xelab -debug typical -s review_snapshot xil_defaultlib.$top"
+    (file "C:/Users/andre/Documents/Codex/2026-11-13/pod/outputs/caitsithe/scripts/vivado_review_xsim.tcl" line 71)
+INFO: [Common 17-206] Exiting Vivado at Fri Nov 13 23:41:49 2026...

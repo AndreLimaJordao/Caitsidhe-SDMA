@@ -1,0 +1,338 @@
+
+C:\Users\andre\Documents\Codex\2026-11-13\pod\outputs\caitsithe\firmware\open_riscv\images\export.elf:	file format elf32-littleriscv
+
+Disassembly of section .text:
+
+00010000 <_start>:
+   10000: 00001197     	auipc	gp, 0x1
+   10004: d1018193     	addi	gp, gp, -0x2f0
+   10008: 00010117     	auipc	sp, 0x10
+   1000c: ff810113     	addi	sp, sp, -0x8
+   10010: 00000297     	auipc	t0, 0x0
+   10014: 50028293     	addi	t0, t0, 0x500
+   10018: 00000317     	auipc	t1, 0x0
+   1001c: 50830313     	addi	t1, t1, 0x508
+   10020: 0062f863     	bgeu	t0, t1, 0x10030 <_start+0x30>
+   10024: 0002a023     	sw	zero, 0x0(t0)
+   10028: 00428293     	addi	t0, t0, 0x4
+   1002c: ff5ff06f     	j	0x10020 <_start+0x20>
+   10030: 00000097     	auipc	ra, 0x0
+   10034: 01c080e7     	jalr	0x1c(ra) <main>
+   10038: 500002b7     	lui	t0, 0x50000
+   1003c: dead0337     	lui	t1, 0xdead0
+   10040: 00130313     	addi	t1, t1, 0x1
+   10044: 0062a023     	sw	t1, 0x0(t0)
+   10048: 0000006f     	j	0x10048 <_start+0x48>
+
+0001004c <main>:
+   1004c: fd010113     	addi	sp, sp, -0x30
+   10050: 02112623     	sw	ra, 0x2c(sp)
+   10054: 02812423     	sw	s0, 0x28(sp)
+   10058: 02912223     	sw	s1, 0x24(sp)
+   1005c: 50000437     	lui	s0, 0x50000
+   10060: 00100513     	li	a0, 0x1
+   10064: 00a42223     	sw	a0, 0x4(s0)
+   10068: 00000097     	auipc	ra, 0x0
+   1006c: 164080e7     	jalr	0x164(ra) <check_memory>
+   10070: 02050e63     	beqz	a0, 0x100ac <main+0x60>
+   10074: 00200493     	li	s1, 0x2
+   10078: 00942223     	sw	s1, 0x4(s0)
+   1007c: 01410513     	addi	a0, sp, 0x14
+   10080: 400005b7     	lui	a1, 0x40000
+   10084: 00000097     	auipc	ra, 0x0
+   10088: 23c080e7     	jalr	0x23c(ra) <caitsithe_riscv_init>
+   1008c: 02050a63     	beqz	a0, 0x100c0 <main+0x74>
+   10090: 0ff0000f     	fence
+   10094: dead0537     	lui	a0, 0xdead0
+   10098: 01050513     	addi	a0, a0, 0x10
+   1009c: 02050513     	addi	a0, a0, 0x20
+   100a0: 500005b7     	lui	a1, 0x50000
+   100a4: 00a5a023     	sw	a0, 0x0(a1)
+   100a8: 0000006f     	j	0x100a8 <main+0x5c>
+   100ac: 0ff0000f     	fence
+   100b0: dead0537     	lui	a0, 0xdead0
+   100b4: 01050513     	addi	a0, a0, 0x10
+   100b8: 00a42023     	sw	a0, 0x0(s0)
+   100bc: 0000006f     	j	0x100bc <main+0x70>
+   100c0: 0000e5b7     	lui	a1, 0xe
+   100c4: 00002637     	lui	a2, 0x2
+   100c8: 01410513     	addi	a0, sp, 0x14
+   100cc: 000036b7     	lui	a3, 0x3
+   100d0: ead58593     	addi	a1, a1, -0x153
+   100d4: 71060713     	addi	a4, a2, 0x710
+   100d8: 00810793     	addi	a5, sp, 0x8
+   100dc: 00000613     	li	a2, 0x0
+   100e0: 00000097     	auipc	ra, 0x0
+   100e4: 270080e7     	jalr	0x270(ra) <caitsithe_export>
+   100e8: 00a42823     	sw	a0, 0x10(s0)
+   100ec: 00812583     	lw	a1, 0x8(sp)
+   100f0: 00b42423     	sw	a1, 0x8(s0)
+   100f4: 00c12583     	lw	a1, 0xc(sp)
+   100f8: 00b42623     	sw	a1, 0xc(s0)
+   100fc: 08951c63     	bne	a0, s1, 0x10194 <main+0x148>
+   10100: 00812503     	lw	a0, 0x8(sp)
+   10104: 00400593     	li	a1, 0x4
+   10108: 08b51663     	bne	a0, a1, 0x10194 <main+0x148>
+   1010c: 00c12503     	lw	a0, 0xc(sp)
+   10110: 08051263     	bnez	a0, 0x10194 <main+0x148>
+   10114: 00300513     	li	a0, 0x3
+   10118: 00a42223     	sw	a0, 0x4(s0)
+   1011c: 000015b7     	lui	a1, 0x1
+   10120: 00002637     	lui	a2, 0x2
+   10124: 01410513     	addi	a0, sp, 0x14
+   10128: 000036b7     	lui	a3, 0x3
+   1012c: 02458593     	addi	a1, a1, 0x24
+   10130: 71060713     	addi	a4, a2, 0x710
+   10134: 00810793     	addi	a5, sp, 0x8
+   10138: 00000613     	li	a2, 0x0
+   1013c: 00000097     	auipc	ra, 0x0
+   10140: 214080e7     	jalr	0x214(ra) <caitsithe_export>
+   10144: 00a42823     	sw	a0, 0x10(s0)
+   10148: 00812583     	lw	a1, 0x8(sp)
+   1014c: 00b42423     	sw	a1, 0x8(s0)
+   10150: 00c12583     	lw	a1, 0xc(sp)
+   10154: 00b42623     	sw	a1, 0xc(s0)
+   10158: 04051c63     	bnez	a0, 0x101b0 <main+0x164>
+   1015c: 00812503     	lw	a0, 0x8(sp)
+   10160: 00100593     	li	a1, 0x1
+   10164: 04b51663     	bne	a0, a1, 0x101b0 <main+0x164>
+   10168: 00c12503     	lw	a0, 0xc(sp)
+   1016c: 00800593     	li	a1, 0x8
+   10170: 04b51063     	bne	a0, a1, 0x101b0 <main+0x164>
+   10174: 00400513     	li	a0, 0x4
+   10178: 00a42223     	sw	a0, 0x4(s0)
+   1017c: 0ff0000f     	fence
+   10180: c0ded537     	lui	a0, 0xc0ded
+   10184: a1750513     	addi	a0, a0, -0x5e9
+   10188: 500005b7     	lui	a1, 0x50000
+   1018c: 00a5a023     	sw	a0, 0x0(a1)
+   10190: 0000006f     	j	0x10190 <main+0x144>
+   10194: 0ff0000f     	fence
+   10198: dead0537     	lui	a0, 0xdead0
+   1019c: 01050513     	addi	a0, a0, 0x10
+   101a0: 03050513     	addi	a0, a0, 0x30
+   101a4: 500005b7     	lui	a1, 0x50000
+   101a8: 00a5a023     	sw	a0, 0x0(a1)
+   101ac: 0000006f     	j	0x101ac <main+0x160>
+   101b0: 0ff0000f     	fence
+   101b4: dead0537     	lui	a0, 0xdead0
+   101b8: 01050513     	addi	a0, a0, 0x10
+   101bc: 04050513     	addi	a0, a0, 0x40
+   101c0: 500005b7     	lui	a1, 0x50000
+   101c4: 00a5a023     	sw	a0, 0x0(a1)
+   101c8: 0000006f     	j	0x101c8 <main+0x17c>
+
+000101cc <check_memory>:
+   101cc: 00010537     	lui	a0, 0x10
+   101d0: 50c52503     	lw	a0, 0x50c(a0)
+   101d4: 1357a5b7     	lui	a1, 0x1357a
+   101d8: bdf58593     	addi	a1, a1, -0x421
+   101dc: 0cb51863     	bne	a0, a1, 0x102ac <check_memory+0xe0>
+   101e0: ff010113     	addi	sp, sp, -0x10
+   101e4: 00400513     	li	a0, 0x4
+   101e8: 000105b7     	lui	a1, 0x10
+   101ec: 51058593     	addi	a1, a1, 0x510
+   101f0: 0005a603     	lw	a2, 0x0(a1)
+   101f4: 0c061063     	bnez	a2, 0x102b4 <check_memory+0xe8>
+   101f8: fff50513     	addi	a0, a0, -0x1
+   101fc: 00458593     	addi	a1, a1, 0x4
+   10200: fe0518e3     	bnez	a0, 0x101f0 <check_memory+0x24>
+   10204: 00810593     	addi	a1, sp, 0x8
+   10208: 00800613     	li	a2, 0x8
+   1020c: 03056693     	ori	a3, a0, 0x30
+   10210: 00a58733     	add	a4, a1, a0
+   10214: 00150513     	addi	a0, a0, 0x1
+   10218: 00d70023     	sb	a3, 0x0(a4)
+   1021c: fec518e3     	bne	a0, a2, 0x1020c <check_memory+0x40>
+   10220: 00000513     	li	a0, 0x0
+   10224: 00010593     	mv	a1, sp
+   10228: 00900613     	li	a2, 0x9
+   1022c: 00961613     	slli	a2, a2, 0x9
+   10230: 00400693     	li	a3, 0x4
+   10234: 00c56733     	or	a4, a0, a2
+   10238: 00150513     	addi	a0, a0, 0x1
+   1023c: 00e59023     	sh	a4, 0x0(a1)
+   10240: 00258593     	addi	a1, a1, 0x2
+   10244: fed518e3     	bne	a0, a3, 0x10234 <check_memory+0x68>
+   10248: 00800513     	li	a0, 0x8
+   1024c: 00810593     	addi	a1, sp, 0x8
+   10250: 03000613     	li	a2, 0x30
+   10254: 0005c683     	lbu	a3, 0x0(a1)
+   10258: 04d61e63     	bne	a2, a3, 0x102b4 <check_memory+0xe8>
+   1025c: fff50513     	addi	a0, a0, -0x1
+   10260: 00158593     	addi	a1, a1, 0x1
+   10264: 00160613     	addi	a2, a2, 0x1
+   10268: fe0516e3     	bnez	a0, 0x10254 <check_memory+0x88>
+   1026c: 00300593     	li	a1, 0x3
+   10270: 00010513     	mv	a0, sp
+   10274: 00900693     	li	a3, 0x9
+   10278: 00969693     	slli	a3, a3, 0x9
+   1027c: 00055603     	lhu	a2, 0x0(a0)
+   10280: 00068713     	mv	a4, a3
+   10284: 00c69c63     	bne	a3, a2, 0x1029c <check_memory+0xd0>
+   10288: 00b037b3     	snez	a5, a1
+   1028c: fff58593     	addi	a1, a1, -0x1
+   10290: 00250513     	addi	a0, a0, 0x2
+   10294: 00170693     	addi	a3, a4, 0x1
+   10298: fe0792e3     	bnez	a5, 0x1027c <check_memory+0xb0>
+   1029c: 00c74633     	xor	a2, a4, a2
+   102a0: 00163513     	seqz	a0, a2
+   102a4: 01010113     	addi	sp, sp, 0x10
+   102a8: 00008067     	ret
+   102ac: 00000513     	li	a0, 0x0
+   102b0: 00008067     	ret
+   102b4: 00000513     	li	a0, 0x0
+   102b8: 01010113     	addi	sp, sp, 0x10
+   102bc: 00008067     	ret
+
+000102c0 <caitsithe_riscv_init>:
+   102c0: 000106b7     	lui	a3, 0x10
+   102c4: 2dc68693     	addi	a3, a3, 0x2dc
+   102c8: 00010737     	lui	a4, 0x10
+   102cc: 2f470713     	addi	a4, a4, 0x2f4
+   102d0: 00000613     	li	a2, 0x0
+   102d4: 00000317     	auipc	t1, 0x0
+   102d8: 03430067     	jr	0x34(t1) <caitsithe_init>
+
+000102dc <read32>:
+   102dc: 0ff0000f     	fence
+   102e0: 0005a503     	lw	a0, 0x0(a1)
+   102e4: 00a62023     	sw	a0, 0x0(a2)
+   102e8: 0ff0000f     	fence
+   102ec: 00000513     	li	a0, 0x0
+   102f0: 00008067     	ret
+
+000102f4 <write32>:
+   102f4: 0ff0000f     	fence
+   102f8: 00c5a023     	sw	a2, 0x0(a1)
+   102fc: 0ff0000f     	fence
+   10300: 00000513     	li	a0, 0x0
+   10304: 00008067     	ret
+
+00010308 <caitsithe_init>:
+   10308: 00050793     	mv	a5, a0
+   1030c: 00500513     	li	a0, 0x5
+   10310: 02078e63     	beqz	a5, 0x1034c <caitsithe_init+0x44>
+   10314: f0000813     	li	a6, -0x100
+   10318: 00b7a023     	sw	a1, 0x0(a5)
+   1031c: 00c7a223     	sw	a2, 0x4(a5)
+   10320: 00d7a423     	sw	a3, 0x8(a5)
+   10324: 00e7a623     	sw	a4, 0xc(a5)
+   10328: 00b86e63     	bltu	a6, a1, 0x10344 <caitsithe_init+0x3c>
+   1032c: 0ff5f593     	zext.b	a1, a1
+   10330: 00059a63     	bnez	a1, 0x10344 <caitsithe_init+0x3c>
+   10334: 00068863     	beqz	a3, 0x10344 <caitsithe_init+0x3c>
+   10338: 00070663     	beqz	a4, 0x10344 <caitsithe_init+0x3c>
+   1033c: 00000513     	li	a0, 0x0
+   10340: 00008067     	ret
+   10344: 0007a423     	sw	zero, 0x8(a5)
+   10348: 0007a623     	sw	zero, 0xc(a5)
+   1034c: 00008067     	ret
+
+00010350 <caitsithe_export>:
+   10350: fc010113     	addi	sp, sp, -0x40
+   10354: 02112e23     	sw	ra, 0x3c(sp)
+   10358: 02812c23     	sw	s0, 0x38(sp)
+   1035c: 02912a23     	sw	s1, 0x34(sp)
+   10360: 03212823     	sw	s2, 0x30(sp)
+   10364: 03312623     	sw	s3, 0x2c(sp)
+   10368: 03412423     	sw	s4, 0x28(sp)
+   1036c: 03512223     	sw	s5, 0x24(sp)
+   10370: 03612023     	sw	s6, 0x20(sp)
+   10374: 00078413     	mv	s0, a5
+   10378: 00050493     	mv	s1, a0
+   1037c: 00200793     	li	a5, 0x2
+   10380: 00100513     	li	a0, 0x1
+   10384: 00b12423     	sw	a1, 0x8(sp)
+   10388: 00c12623     	sw	a2, 0xc(sp)
+   1038c: 00f12823     	sw	a5, 0x10(sp)
+   10390: 00d12a23     	sw	a3, 0x14(sp)
+   10394: 00a12c23     	sw	a0, 0x18(sp)
+   10398: 00040863     	beqz	s0, 0x103a8 <caitsithe_export+0x58>
+   1039c: 00042023     	sw	zero, 0x0(s0)
+   103a0: 00042223     	sw	zero, 0x4(s0)
+   103a4: 00042423     	sw	zero, 0x8(s0)
+   103a8: 02048863     	beqz	s1, 0x103d8 <caitsithe_export+0x88>
+   103ac: 0084a583     	lw	a1, 0x8(s1)
+   103b0: 02058463     	beqz	a1, 0x103d8 <caitsithe_export+0x88>
+   103b4: 00c4a583     	lw	a1, 0xc(s1)
+   103b8: 02058063     	beqz	a1, 0x103d8 <caitsithe_export+0x88>
+   103bc: 0004a583     	lw	a1, 0x0(s1)
+   103c0: 0ff5f613     	zext.b	a2, a1
+   103c4: 00061a63     	bnez	a2, 0x103d8 <caitsithe_export+0x88>
+   103c8: 00143513     	seqz	a0, s0
+   103cc: f015b593     	sltiu	a1, a1, -0xff
+   103d0: 0015c593     	xori	a1, a1, 0x1
+   103d4: 00b56533     	or	a0, a0, a1
+   103d8: 00500913     	li	s2, 0x5
+   103dc: 0e070863     	beqz	a4, 0x104cc <caitsithe_export+0x17c>
+   103e0: 0e051663     	bnez	a0, 0x104cc <caitsithe_export+0x17c>
+   103e4: 00070993     	mv	s3, a4
+   103e8: 00500a13     	li	s4, 0x5
+   103ec: 00010ab7     	lui	s5, 0x10
+   103f0: 4f8a8a93     	addi	s5, s5, 0x4f8
+   103f4: 00810b13     	addi	s6, sp, 0x8
+   103f8: 0004a583     	lw	a1, 0x0(s1)
+   103fc: 0044a503     	lw	a0, 0x4(s1)
+   10400: 00c4a683     	lw	a3, 0xc(s1)
+   10404: 000aa703     	lw	a4, 0x0(s5)
+   10408: 000b2603     	lw	a2, 0x0(s6)
+   1040c: 00b705b3     	add	a1, a4, a1
+   10410: 000680e7     	jalr	a3
+   10414: 00400913     	li	s2, 0x4
+   10418: 0a051a63     	bnez	a0, 0x104cc <caitsithe_export+0x17c>
+   1041c: fffa0a13     	addi	s4, s4, -0x1
+   10420: 004a8a93     	addi	s5, s5, 0x4
+   10424: 004b0b13     	addi	s6, s6, 0x4
+   10428: fc0a18e3     	bnez	s4, 0x103f8 <caitsithe_export+0xa8>
+   1042c: 413009b3     	neg	s3, s3
+   10430: 00100a13     	li	s4, 0x1
+   10434: 00100a93     	li	s5, 0x1
+   10438: 01598533     	add	a0, s3, s5
+   1043c: 07450663     	beq	a0, s4, 0x104a8 <caitsithe_export+0x158>
+   10440: 0004a583     	lw	a1, 0x0(s1)
+   10444: 0044a503     	lw	a0, 0x4(s1)
+   10448: 0084a683     	lw	a3, 0x8(s1)
+   1044c: 01542423     	sw	s5, 0x8(s0)
+   10450: 01458593     	addi	a1, a1, 0x14
+   10454: 01c10613     	addi	a2, sp, 0x1c
+   10458: 000680e7     	jalr	a3
+   1045c: 06051863     	bnez	a0, 0x104cc <caitsithe_export+0x17c>
+   10460: 01c12503     	lw	a0, 0x1c(sp)
+   10464: 00257593     	andi	a1, a0, 0x2
+   10468: 00a42023     	sw	a0, 0x0(s0)
+   1046c: 04059263     	bnez	a1, 0x104b0 <caitsithe_export+0x160>
+   10470: 00457593     	andi	a1, a0, 0x4
+   10474: 04059263     	bnez	a1, 0x104b8 <caitsithe_export+0x168>
+   10478: 00157513     	andi	a0, a0, 0x1
+   1047c: 001a8a93     	addi	s5, s5, 0x1
+   10480: fa050ce3     	beqz	a0, 0x10438 <caitsithe_export+0xe8>
+   10484: 0004a583     	lw	a1, 0x0(s1)
+   10488: 0044a503     	lw	a0, 0x4(s1)
+   1048c: 0084a683     	lw	a3, 0x8(s1)
+   10490: 01858593     	addi	a1, a1, 0x18
+   10494: 00410613     	addi	a2, sp, 0x4
+   10498: 000680e7     	jalr	a3
+   1049c: 02050263     	beqz	a0, 0x104c0 <caitsithe_export+0x170>
+   104a0: 00400913     	li	s2, 0x4
+   104a4: 0280006f     	j	0x104cc <caitsithe_export+0x17c>
+   104a8: 00300913     	li	s2, 0x3
+   104ac: 0200006f     	j	0x104cc <caitsithe_export+0x17c>
+   104b0: 00100913     	li	s2, 0x1
+   104b4: 0180006f     	j	0x104cc <caitsithe_export+0x17c>
+   104b8: 00200913     	li	s2, 0x2
+   104bc: 0100006f     	j	0x104cc <caitsithe_export+0x17c>
+   104c0: 00000913     	li	s2, 0x0
+   104c4: 00412503     	lw	a0, 0x4(sp)
+   104c8: 00a42223     	sw	a0, 0x4(s0)
+   104cc: 00090513     	mv	a0, s2
+   104d0: 03c12083     	lw	ra, 0x3c(sp)
+   104d4: 03812403     	lw	s0, 0x38(sp)
+   104d8: 03412483     	lw	s1, 0x34(sp)
+   104dc: 03012903     	lw	s2, 0x30(sp)
+   104e0: 02c12983     	lw	s3, 0x2c(sp)
+   104e4: 02812a03     	lw	s4, 0x28(sp)
+   104e8: 02412a83     	lw	s5, 0x24(sp)
+   104ec: 02012b03     	lw	s6, 0x20(sp)
+   104f0: 04010113     	addi	sp, sp, 0x40
+   104f4: 00008067     	ret

@@ -1,0 +1,5 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: CRYPTO_SESSION RFC8439 ChaCha20, vault slots, nonce increment, stalls, TLAST
+tb/tb_crypto_session.sv:96: $finish called at 660000 (1ps)

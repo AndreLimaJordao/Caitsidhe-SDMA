@@ -1,0 +1,11 @@
+.tools/
+.venv/
+target/
+project/target/
+project/project/
+generated/
+sim/build/
+__pycache__/
+*.vcd
+.bsp/
+.metals/

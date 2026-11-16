@@ -1,0 +1,5 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: RANGE_DMA guarded AXI4 DMA bypass, TKEEP, stalls, denies, read error recovery
+tb/tb_range_dma.sv:182: $finish called at 670000 (1ps)

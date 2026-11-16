@@ -1,0 +1,5 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: OBJECT_VERIFICATION trusted memory reader, SHA payload, MAC/index gate, tamper and read error
+tb/tb_verified_control.sv:78: $finish called at 8960000 (1ps)

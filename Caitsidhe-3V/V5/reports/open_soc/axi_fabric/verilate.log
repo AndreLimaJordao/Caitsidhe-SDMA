@@ -1,0 +1,48 @@
+COMMAND: C:\Users\andre\Documents\Codex\2026-11-13\pod\work\tools\verilator\ucrt64\bin\verilator_bin.exe --cc --exe --main --timing -Wno-fatal --top-module tb_axi_fabric --prefix Vcaitsithe --Mdir C:/Users/andre/Documents/Codex/2026-11-13/pod/outputs/caitsithe/build/open/axi_fabric/obj rtl/cpu/caitsithe_mmio.sv rtl/axi/caitsithe_axi_lite.sv rtl/soc/caitsithe_axi_memory.sv tb/soc/tb_axi_fabric.sv
+EXIT: 0
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261112
+- Verilator: Built from 0.129 MB sources in 6 modules, into 0.359 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.078 s (elab=0.004, cvt=0.030, bld=0.000); cpu 0.000 s on 1 threads; allocated 20.105 MB
+%Warning-PINMISSING: tb/soc\tb_axi_fabric.sv:17:26: Instance has missing pin: 'sim_done'
+   17 |     caitsithe_axi_memory dut(
+      |                          ^~~
+                     rtl/soc\caitsithe_axi_memory.sv:22:13: ... Location of port declaration
+   22 |  output reg sim_done,sim_pass,
+      |             ^~~~~~~~
+                     ... For warning description see https://verilator.org/warn/PINMISSING?v=5.054
+                     ... Use "/* verilator lint_off PINMISSING */" and lint_on around source to disable this message.
+%Warning-PINMISSING: tb/soc\tb_axi_fabric.sv:17:26: Instance has missing pin: 'sim_pass'
+   17 |     caitsithe_axi_memory dut(
+      |                          ^~~
+                     rtl/soc\caitsithe_axi_memory.sv:22:22: ... Location of port declaration
+   22 |  output reg sim_done,sim_pass,
+      |                      ^~~~~~~~
+%Warning-PINMISSING: tb/soc\tb_axi_fabric.sv:17:26: Instance has missing pin: 'sim_stage'
+   17 |     caitsithe_axi_memory dut(
+      |                          ^~~
+                     rtl/soc\caitsithe_axi_memory.sv:23:20: ... Location of port declaration
+   23 |  output reg [31:0] sim_stage,sim_status,sim_length,sim_rc
+      |                    ^~~~~~~~~
+%Warning-PINMISSING: tb/soc\tb_axi_fabric.sv:17:26: Instance has missing pin: 'sim_status'
+   17 |     caitsithe_axi_memory dut(
+      |                          ^~~
+                     rtl/soc\caitsithe_axi_memory.sv:23:30: ... Location of port declaration
+   23 |  output reg [31:0] sim_stage,sim_status,sim_length,sim_rc
+      |                              ^~~~~~~~~~
+%Warning-PINMISSING: tb/soc\tb_axi_fabric.sv:17:26: Instance has missing pin: 'sim_length'
+   17 |     caitsithe_axi_memory dut(
+      |                          ^~~
+                     rtl/soc\caitsithe_axi_memory.sv:23:41: ... Location of port declaration
+   23 |  output reg [31:0] sim_stage,sim_status,sim_length,sim_rc
+      |                                         ^~~~~~~~~~
+%Warning-PINMISSING: tb/soc\tb_axi_fabric.sv:17:26: Instance has missing pin: 'sim_rc'
+   17 |     caitsithe_axi_memory dut(
+      |                          ^~~
+                     rtl/soc\caitsithe_axi_memory.sv:23:52: ... Location of port declaration
+   23 |  output reg [31:0] sim_stage,sim_status,sim_length,sim_rc
+      |                                                    ^~~~~~
+%Warning-CASEINCOMPLETE: rtl/cpu\caitsithe_mmio.sv:46:5: Case values incompletely covered (example pattern 0x1)
+   46 |     case(bus_addr[7:0])
+      |     ^~~~
+                         ... For warning description see https://verilator.org/warn/CASEINCOMPLETE?v=5.054
+                         ... Use "/* verilator lint_off CASEINCOMPLETE */" and lint_on around source to disable this message.

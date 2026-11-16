@@ -1,0 +1,6 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: POLICY_EXPORT policy denies bypass/key mismatch/untrusted export
+PASS: POLICY_EXPORT AEAD encrypt -> protected staging -> authenticated commit
+tb/tb_policy_export.sv:140: $finish called at 2480000 (1ps)

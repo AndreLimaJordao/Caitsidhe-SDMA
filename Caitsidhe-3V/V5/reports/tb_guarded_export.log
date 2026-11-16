@@ -1,0 +1,7 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: GUARDED_EXPORT taint mismatch aborts authenticated export before AEAD release
+PASS: GUARDED_EXPORT guarded top object ID -> lock+SOF auth -> AXI payload -> AEAD -> protected commit
+PASS: GUARDED_EXPORT guarded top forbidden route and modified payload denied before source DMA
+tb/tb_guarded_export.sv:173: $finish called at 14590000 (1ps)

@@ -1,0 +1,5 @@
+COMMAND: C:\Users\andre\Documents\Codex\2026-11-13\pod\work\tools\verilator\ucrt64\bin\verilator_bin.exe --cc --exe --main --timing -Wno-fatal --top-module tb_axi_master --prefix Vcaitsithe --Mdir C:/Users/andre/Documents/Codex/2026-11-13/pod/outputs/caitsithe/build/open/axi_master/obj rtl/soc/picorv32_axi_master.sv tb/soc/tb_axi_master.sv
+EXIT: 0
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261112
+- Verilator: Built from 0.066 MB sources in 4 modules, into 0.152 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.057 s (elab=0.002, cvt=0.014, bld=0.000); cpu 0.000 s on 1 threads; allocated 17.730 MB

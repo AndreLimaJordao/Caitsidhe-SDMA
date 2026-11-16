@@ -1,0 +1,7 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+WARNING: rtl/cpu/rv32_demo_core.sv:37: $readmemh(tb/fixtures/rv32_program.mem): Not enough words in the file for the requested range [0:63].
+PASS: RV32_EXPORT RV32I executes MMIO program and triggers authenticated object export
+PASS: RV32_EXPORT CPU observes commit status/length; ciphertext and AEAD tag match independent fixture
+tb/tb_rv32_export.sv:181: $finish called at 5785000 (1ps)

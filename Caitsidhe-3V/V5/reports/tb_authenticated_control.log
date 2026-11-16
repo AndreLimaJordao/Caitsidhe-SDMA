@@ -1,0 +1,5 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: OBJECT_AUTH authenticated header gate connected to POLICY_CONTROL policy controller
+tb/tb_authenticated_control.sv:72: $finish called at 260000 (1ps)

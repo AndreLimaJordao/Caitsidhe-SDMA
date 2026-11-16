@@ -1,0 +1,7 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: TAGGED_EXPORT Tag RAM mismatch aborts export before AEAD release
+PASS: TAGGED_EXPORT tag-RAM-backed top object ID -> lock+SOF auth -> AXI payload -> AEAD -> protected commit
+PASS: TAGGED_EXPORT tag-RAM-backed top forbidden route and modified payload denied before source DMA
+tb/tb_caitsithe_top.sv:192: $finish called at 16720000 (1ps)

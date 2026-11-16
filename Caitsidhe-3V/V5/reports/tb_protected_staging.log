@@ -1,0 +1,5 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: STAGED_EXPORT isolated staging, invalid commit, visibility, clear, abort
+tb/tb_protected_staging.sv:68: $finish called at 900000 (1ps)

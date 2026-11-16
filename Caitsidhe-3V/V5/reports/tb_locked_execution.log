@@ -1,0 +1,5 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: LOCKED_EXECUTION lock-before-verify, write confinement, abort, auth failure recovery
+tb/tb_locked_execution.sv:133: $finish called at 8420000 (1ps)

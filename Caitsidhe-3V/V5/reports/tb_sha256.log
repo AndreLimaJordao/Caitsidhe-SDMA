@@ -1,0 +1,14 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+SHA OK len=0
+SHA OK len=1
+SHA OK len=3
+SHA OK len=55
+SHA OK len=56
+SHA OK len=63
+SHA OK len=64
+SHA OK len=65
+SHA OK len=100
+PASS: OBJECT_VERIFICATION SHA-256 incremental, padding, held digest
+tb/tb_sha256.sv:40: $finish called at 18000000 (1ps)

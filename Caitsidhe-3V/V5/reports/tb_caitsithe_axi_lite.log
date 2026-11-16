@@ -1,0 +1,5 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS AXI_LITE: AXI4-Lite MMIO, independent AW/W, backpressure, errors, commands, status
+tb/axi_lite/tb_caitsithe_axi_lite.sv:123: $finish called at 1410000 (1ps)

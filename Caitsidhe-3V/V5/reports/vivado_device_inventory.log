@@ -1,0 +1,43 @@
+INFO: [Common 17-3922] A valid Vivado Design Suite ALVEO license has been detected. Your current license is active and will expire on 05-sep-2027.
+#-----------------------------------------------------------
+# Vivado v2026.1.1 (64-bit)
+# SW Build 6605303 on Fri Sep 04 12:46:29 BST 2026
+# IP Build 6603865 on Fri Sep 04 05:05:05 MDT 2026
+# SharedData Build 6605217 on Fri Sep 04 02:50:14 MDT 2026
+# Start of session at: Fri Nov 13 23:43:22 2026
+# Process ID         : 3844
+# Current directory  : C:/AMDDesignTools/2026.1.1/Vivado/bin
+# Command line       : vivado.exe -mode batch -log C:/Users/andre/Documents/Codex/2026-11-13/pod/work/vivado_inventory.log -journal C:/Users/andre/Documents/Codex/2026-11-13/pod/work/vivado_inventory.jou -source C:/Users/andre/Documents/Codex/2026-11-13/pod/work/inventory_vivado.tcl
+# Log file           : C:/Users/andre/Documents/Codex/2026-11-13/pod/work/vivado_inventory.log
+# Journal file       : C:/Users/andre/Documents/Codex/2026-11-13/pod/work/vivado_inventory.jou
+# Running On         : Victus
+# Platform           : 
+# Operating System   : 26300
+# Processor Detail   : 13th Gen Intel(R) Core(TM) i5-13420H
+# CPU Frequency      : 2611 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 12
+# Host memory        : 16791 MB
+# Swap memory        : 11811 MB
+# Total Virtual      : 28602 MB
+# Available Virtual  : 11155 MB
+#-----------------------------------------------------------
+source C:/Users/andre/Documents/Codex/2026-11-13/pod/work/inventory_vivado.tcl
+# puts "CAITSITHE_TOOL_VERSION: [version -short]"
+CAITSITHE_TOOL_VERSION: 2026.1.1
+# set parts [get_parts -quiet xc7a35tcpg236-1]
+# if {[llength $parts] == 0} {set parts [get_parts -quiet xc7a*]}
+# puts "CAITSITHE_ARTIX_PARTS: [llength $parts]"
+CAITSITHE_ARTIX_PARTS: 0
+# if {[llength $parts] == 0} {set parts [get_parts -quiet]}
+# puts "CAITSITHE_INSTALLED_PARTS: [llength $parts]"
+CAITSITHE_INSTALLED_PARTS: 0
+# if {[llength $parts] > 0} {
+#     set selected [lindex $parts 0]
+#     create_project -in_memory caitsithe_inventory -part $selected
+#     puts "CAITSITHE_REFERENCE_PART: $selected"
+#     puts "CAITSITHE_MICROBLAZE_V_IP: [get_ipdefs -quiet *:microblaze_riscv:*]"
+#     puts "CAITSITHE_LOCAL_MEMORY_IP: [get_ipdefs -quiet *:lmb_bram_if_cntlr:*]"
+#     close_project
+# }
+INFO: [Common 17-206] Exiting Vivado at Fri Nov 13 23:43:26 2026...

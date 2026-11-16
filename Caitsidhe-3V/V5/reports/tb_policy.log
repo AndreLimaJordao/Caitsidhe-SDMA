@@ -1,0 +1,5 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: index lookup + policy allow/deny
+tb/tb_policy.sv:67: $finish called at 45000 (1ps)

@@ -1,0 +1,167 @@
+COMMAND: C:\Users\andre\Documents\Codex\2026-11-13\pod\work\tools\verilator\ucrt64\bin\verilator_bin.exe --cc --exe --main --timing -Wno-fatal --top-module tb_caitsithe_top --prefix Vcaitsithe --Mdir C:/Users/andre/Documents/Codex/2026-11-13/pod/outputs/caitsithe/build/open/tagged_export/obj -f scripts/caitsithe_sources.f tb/tb_caitsithe_top.sv
+EXIT: 0
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261112
+- Verilator: Built from 1.770 MB sources in 28 modules, into 7.555 MB in 11 C++ files needing 0.003 MB
+- Verilator: Walltime 0.826 s (elab=0.021, cvt=0.665, bld=0.000); cpu 0.000 s on 1 threads; allocated 76.297 MB
+%Warning-TIMESCALEMOD: rtl/common\caitsithe_pkg.sv:1:9: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+    1 | package caitsithe_pkg;
+      |         ^~~~~~~~~~~~~
+                       legacy\chacha20_core.v:5:8: ... Location of module with timescale
+    5 | module chacha20_core (
+      |        ^~~~~~~~~~~~~
+                       ... For warning description see https://verilator.org/warn/TIMESCALEMOD?v=5.054
+                       ... Use "/* verilator lint_off TIMESCALEMOD */" and lint_on around source to disable this message.
+%Warning-TIMESCALEMOD: rtl/objects\caitsithe_object_index.sv:1:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+    1 | module caitsithe_object_index import caitsithe_pkg::*; #(
+      |        ^~~~~~~~~~~~~~~~~~~~~~
+                       legacy\chacha20_core.v:5:8: ... Location of module with timescale
+    5 | module chacha20_core (
+      |        ^~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/control\object_policy_engine.sv:1:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+    1 | module object_policy_engine import caitsithe_pkg::*; (
+      |        ^~~~~~~~~~~~~~~~~~~~
+                       legacy\chacha20_core.v:5:8: ... Location of module with timescale
+    5 | module chacha20_core (
+      |        ^~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/control\execution_controller.sv:5:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+    5 | module execution_controller import caitsithe_pkg::*; #(
+      |        ^~~~~~~~~~~~~~~~~~~~
+                       legacy\chacha20_core.v:5:8: ... Location of module with timescale
+    5 | module chacha20_core (
+      |        ^~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/security\hmac_sha256.sv:5:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+    5 | module hmac_sha256 (
+      |        ^~~~~~~~~~~
+                       legacy\chacha20_core.v:5:8: ... Location of module with timescale
+    5 | module chacha20_core (
+      |        ^~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/objects\sof_authenticator.sv:4:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+    4 | module sof_authenticator import caitsithe_pkg::*; (
+      |        ^~~~~~~~~~~~~~~~~
+                       legacy\chacha20_core.v:5:8: ... Location of module with timescale
+    5 | module chacha20_core (
+      |        ^~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/security\sha256_stream.sv:5:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+    5 | module sha256_stream (
+      |        ^~~~~~~~~~~~~
+                       legacy\chacha20_core.v:5:8: ... Location of module with timescale
+    5 | module chacha20_core (
+      |        ^~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/objects\verified_object_reader.sv:5:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+    5 | module verified_object_reader import caitsithe_pkg::*; #(
+      |        ^~~~~~~~~~~~~~~~~~~~~~
+                       legacy\chacha20_core.v:5:8: ... Location of module with timescale
+    5 | module chacha20_core (
+      |        ^~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/objects\object_verifier.sv:4:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+    4 | module object_verifier import caitsithe_pkg::*; #(
+      |        ^~~~~~~~~~~~~~~
+                       legacy\chacha20_core.v:5:8: ... Location of module with timescale
+    5 | module chacha20_core (
+      |        ^~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/security\object_lock.sv:4:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+    4 | module object_lock import caitsithe_pkg::*; (
+      |        ^~~~~~~~~~~
+                       legacy\chacha20_core.v:5:8: ... Location of module with timescale
+    5 | module chacha20_core (
+      |        ^~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/security\write_admission.sv:4:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+    4 | module write_admission (
+      |        ^~~~~~~~~~~~~~~
+                       legacy\chacha20_core.v:5:8: ... Location of module with timescale
+    5 | module chacha20_core (
+      |        ^~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/control\locked_execution_top.sv:4:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+    4 | module locked_execution_top import caitsithe_pkg::*; #(
+      |        ^~~~~~~~~~~~~~~~~~~~
+                       legacy\chacha20_core.v:5:8: ... Location of module with timescale
+    5 | module chacha20_core (
+      |        ^~~~~~~~~~~~~
+%Warning-WIDTHTRUNC: rtl/control\caitsithe_export_core.sv:50:12: Logical operator GENIF expects 1 bit on the If, but If's VARREF 'ENFORCE_SOURCE_TAGS' generates 32 bits.
+                                                               : ... note: In instance 'tb_caitsithe_top.dut.implementation'
+   50 |   generate if (ENFORCE_SOURCE_TAGS) begin : g_tag_guard
+      |            ^~
+                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.054
+                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
+%Warning-WIDTHEXPAND: rtl/operators\poly1305_stream.sv:29:58: Operator COND expects 131 bits on the Conditional False, but Conditional False's SEL generates 130 bits.
+                                                            : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine.aead.poly'
+   29 |     wire [129:0] acc_plus_block = (sum_full >= {1'b0,P}) ? (sum_full - {1'b0,P}) : sum_full[129:0];
+      |                                                          ^
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.054
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Warning-WIDTHTRUNC: rtl/operators\poly1305_stream.sv:29:33: Operator ASSIGNW expects 130 bits on the Assign RHS, but Assign RHS's COND generates 131 bits.
+                                                           : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine.aead.poly'
+   29 |     wire [129:0] acc_plus_block = (sum_full >= {1'b0,P}) ? (sum_full - {1'b0,P}) : sum_full[129:0];
+      |                                 ^
+%Warning-WIDTHEXPAND: rtl/operators\poly1305_stream.sv:35:48: Operator COND expects 134 bits on the Conditional False, but Conditional False's SEL generates 130 bits.
+                                                            : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine.aead.poly'
+   35 |     wire [129:0] reduced = (fold3 >= {4'b0,P}) ? (fold3 - {4'b0,P}) : fold3[129:0];
+      |                                                ^
+%Warning-WIDTHTRUNC: rtl/operators\poly1305_stream.sv:35:26: Operator ASSIGNW expects 130 bits on the Assign RHS, but Assign RHS's COND generates 134 bits.
+                                                           : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine.aead.poly'
+   35 |     wire [129:0] reduced = (fold3 >= {4'b0,P}) ? (fold3 - {4'b0,P}) : fold3[129:0];
+      |                          ^
+%Warning-WIDTHEXPAND: rtl/operators\aead_buffered.sv:42:39: Operator ADD expects 32 bits on the RHS, but RHS's REPLICATE generates 26 bits.
+                                                          : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine.aead'
+   42 |     wire [31:0] block_counter = 32'd1 + {16'd0, ks_offset[15:6]};
+      |                                       ^
+%Warning-WIDTHTRUNC: rtl/operators\aead_buffered.sv:70:64: Bit extraction of array[0:0] requires 1 bit index, not 18 bits.
+                                                         : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine.aead'
+   70 |             if (mac_idx < {2'b00,aad_len_reg}) mac_byte=aad_mem[mac_idx];
+      |                                                                ^
+%Warning-WIDTHTRUNC: rtl/operators\aead_buffered.sv:73:32: Bit extraction of array[255:0] requires 8 bit index, not 18 bits.
+                                                         : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine.aead'
+   73 |                 mac_byte=ct_mem[mac_idx-padded_aad];
+      |                                ^
+%Warning-WIDTHTRUNC: rtl/operators\aead_buffered.sv:92:27: Bit extraction of array[255:0] requires 8 bit index, not 16 bits.
+                                                         : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine.aead'
+   92 |     assign m_data = ct_mem[out_count] ^ (dec_reg ? ks_byte : 8'h00);
+      |                           ^
+%Warning-WIDTHEXPAND: rtl/operators\aead_buffered.sv:108:26: Operator GT expects 32 bits on the LHS, but LHS's VARREF 'aad_length' generates 16 bits.
+                                                           : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine.aead'
+  108 |             if(aad_length>MAX_AAD || payload_length>MAX_PAYLOAD) begin
+      |                          ^
+%Warning-WIDTHEXPAND: rtl/operators\aead_buffered.sv:108:52: Operator GT expects 32 bits on the LHS, but LHS's VARREF 'payload_length' generates 16 bits.
+                                                           : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine.aead'
+  108 |             if(aad_length>MAX_AAD || payload_length>MAX_PAYLOAD) begin
+      |                                                    ^
+%Warning-WIDTHTRUNC: rtl/operators\aead_buffered.sv:120:20: Bit extraction of array[0:0] requires 1 bit index, not 16 bits.
+                                                          : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine.aead'
+  120 |             aad_mem[aad_count] <= s_data;
+      |                    ^
+%Warning-WIDTHTRUNC: rtl/operators\aead_buffered.sv:126:19: Bit extraction of array[255:0] requires 8 bit index, not 16 bits.
+                                                          : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine.aead'
+  126 |             ct_mem[in_count] <= dec_reg ? s_data : (s_data ^ ks_byte);
+      |                   ^
+%Warning-WIDTHEXPAND: rtl/objects\caitsithe_object_index.sv:51:64: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'provision_slot' generates 1 bits.
+                                                                 : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.owner.controller.index_inst'
+   51 |       if (provision_valid && provision_ready && provision_slot < OBJECT_COUNT)
+      |                                                                ^
+%Warning-WIDTHEXPAND: rtl/security\key_vault.sv:44:36: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'provision_slot' generates 1 bits.
+                                                     : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine.vault'
+   44 |                 if (provision_slot < SLOTS) begin
+      |                                    ^
+%Warning-WIDTHEXPAND: rtl/security\key_vault.sv:50:34: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'acquire_slot' generates 1 bits.
+                                                     : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine.vault'
+   50 |                 if (acquire_slot < SLOTS && valid[acquire_slot] &&
+      |                                  ^
+%Warning-WIDTHEXPAND: rtl/security\protected_staging.sv:45:57: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'read_index' generates 8 bits.
+                                                             : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.staging'
+   45 |     assign read_valid = result_published && (read_index < result_length);
+      |                                                         ^
+%Warning-WIDTHEXPAND: rtl/security\protected_staging.sv:92:27: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'scrub_index' generates 8 bits.
+                                                             : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.staging'
+   92 |             if(scrub_index==MAX_BYTES-1) begin
+      |                           ^~
+%Warning-WIDTHEXPAND: rtl/control\policy_export.sv:69:20: Operator LTE expects 32 bits on the LHS, but LHS's VARREF 'aad_length' generates 16 bits.
+                                                        : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.exporter.engine'
+   69 |         aad_length <= MAX_AAD &&
+      |                    ^~
+%Warning-WIDTHTRUNC: rtl/dma\locked_payload_reader.sv:31:18: Operator ASSIGNW expects 8 bits on the Assign RHS, but Assign RHS's SHIFTR generates 32 bits.
+                                                           : ... note: In instance 'tb_caitsithe_top.dut.implementation.implementation.reader'
+   31 |  assign byte_data=word_r >> (8*((base_r+pos)&32'd3));
+      |                  ^
+%Warning-WIDTHEXPAND: rtl/security\classification_tag_ram.sv:62:56: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'init_index' generates 7 bits.
+                                                                  : ... note: In instance 'tb_caitsithe_top.dut.trusted_tags'
+   62 |             if (init_valid && init_ready && init_index < WORDS && init_tag != LABEL_INVALID)
+      |                                                        ^

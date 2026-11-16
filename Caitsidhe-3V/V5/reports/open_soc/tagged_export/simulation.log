@@ -1,0 +1,9 @@
+COMMAND: C:\Users\andre\Documents\Codex\2026-11-13\pod\outputs\caitsithe\build\open\tagged_export\obj\Vcaitsithe.exe
+EXIT: 0
+PASS: TAGGED_EXPORT Tag RAM mismatch aborts export before AEAD release
+PASS: TAGGED_EXPORT tag-RAM-backed top object ID -> lock+SOF auth -> AXI payload -> AEAD -> protected commit
+PASS: TAGGED_EXPORT tag-RAM-backed top forbidden route and modified payload denied before source DMA
+- tb\tb_caitsithe_top.sv:192: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.054 2026-11-01
+- Verilator: $finish at 17us; walltime 0.024 s; speed 696.109 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 6 MB

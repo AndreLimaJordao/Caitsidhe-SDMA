@@ -1,0 +1,8 @@
+COMMAND: C:\Users\andre\Documents\Codex\2026-11-13\pod\outputs\caitsithe\build\open\driver\test_driver.exe
+EXIT: 0
+PASS DRIVER: 64-bit ID, relocated base, ordered command and completed result
+PASS DRIVER: rejection/error precedence and no result read on failure
+PASS DRIVER: exact polling budget, success at budget boundary, no stale length
+PASS DRIVER: platform I/O failures stop processing at every access stage
+PASS DRIVER: invalid arguments cause no MMIO access
+PASS DRIVER: all host contract tests completed

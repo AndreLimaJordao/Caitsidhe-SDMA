@@ -1,0 +1,5 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: STAGED_EXPORT POLICY_EXPORT AEAD -> protected RAM -> commit-only public read
+tb/tb_staged_export.sv:94: $finish called at 7310000 (1ps)

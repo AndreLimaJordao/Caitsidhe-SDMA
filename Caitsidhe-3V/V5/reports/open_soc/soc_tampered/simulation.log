@@ -1,0 +1,8 @@
+COMMAND: C:\Users\andre\Documents\Codex\2026-11-13\pod\outputs\caitsithe\build\open\soc_tampered\obj\Vcaitsithe.exe
+EXIT: 0
+PASS SOC: CPU C driver observes rejection of tampered object before source DMA
+SOC METRICS: instruction_fetches=701 commands=2 source_reads=0
+- tb/soc\tb_caitsithe_soc.sv:222: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.054 2026-11-01
+- Verilator: $finish at 64us; walltime 0.104 s; speed 615.419 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 6 MB

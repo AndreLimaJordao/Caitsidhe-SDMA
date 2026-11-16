@@ -1,0 +1,3 @@
+PASS: 105 original code/script/source-list files match the deterministic naming transformation.
+No changes beyond names and labels were made to these files.
+Memory fixture SHA-256 checks are performed by scripts/check_project.py.

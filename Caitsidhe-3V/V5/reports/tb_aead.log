@@ -1,0 +1,7 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+PASS: AEAD encrypt RFC8439 construction (independent ChaCha20Poly1305 vector)
+PASS: AEAD decrypt authenticates before plaintext release
+PASS: AEAD invalid tag prevents plaintext release
+tb/tb_aead.sv:84: $finish called at 5915000 (1ps)

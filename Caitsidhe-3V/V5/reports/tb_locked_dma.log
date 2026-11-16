@@ -1,0 +1,15 @@
+COMPILER EXIT: 3221225477
+
+VVP EXIT: 0
+LOCKED_DMA STAGE 1 first copy t=130000
+LOCKED_DMA TRACE t=2360000 JOB_DONE count=1 transferred=8
+LOCKED_DMA STAGE 2 overlap rejection t=2400000 done=1
+LOCKED_DMA TRACE t=4420000 REJECT count=1 reason=5
+LOCKED_DMA TRACE t=4430000 JOB_ERROR count=1
+LOCKED_DMA STAGE 3 DMA read error t=4450000 rejected=1
+LOCKED_DMA TRACE t=6555000 injected DMA AXI read error at 00001080
+LOCKED_DMA TRACE t=6580000 JOB_ERROR count=2
+LOCKED_DMA STAGE 4 recovery t=6600000 errors=2
+LOCKED_DMA TRACE t=8830000 JOB_DONE count=2 transferred=8
+PASS: LOCKED_DMA OBJECT_VERIFICATION auth + LOCKED_EXECUTION source lock + TAGGED_DMA tagged DMA copy, blocked writer, preflight deny and error recovery
+tb/tb_locked_dma.sv:237: $finish called at 8850000 (1ps)
